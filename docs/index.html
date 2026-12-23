@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SeeYoo: suas câmeras no PC, sem nuvem</title>
+<meta name="description" content="Programa livre para ver, gravar e vigiar câmeras Yoosee, iCSee/XMEye e RTSP no Windows, direto pela rede de casa. Sem conta, sem nuvem e sem anúncios.">
+<link rel="canonical" href="https://weg0n.github.io/SeeYoo/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="SeeYoo: suas câmeras no PC, sem nuvem">
+<meta property="og:description" content="Veja, grave e receba avisos das câmeras Yoosee, iCSee/XMEye e RTSP no Windows, direto pela rede de casa.">
+<meta property="og:url" content="https://weg0n.github.io/SeeYoo/">
+<meta property="og:image" content="https://weg0n.github.io/SeeYoo/img/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04342c">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="top">
+  <a class="brand" href="#inicio"><img src="img/icone.svg" width="32" height="32" alt="">SeeYoo</a>
+  <nav aria-label="Seções">
+    <a href="#recursos">Recursos</a>
+    <a href="#cameras">Câmeras</a>
+    <a href="#instalar">Instalar</a>
+    <a href="#privacidade">Privacidade</a>
+    <a href="#perguntas">Perguntas</a>
+    <a href="https://github.com/WEG0N/SeeYoo">GitHub</a>
+  </nav>
+</header>
+
+<main id="conteudo">
+
+<section class="hero" id="inicio">
+  <div class="hero-text">
+    <svg class="eyes" viewBox="0 0 256 256" width="92" height="92" aria-hidden="true">
+      <rect x="8" y="8" width="240" height="240" rx="56" fill="#5DCAA5"/>
+      <circle cx="78" cy="128" r="46" fill="#04342C"/><circle cx="178" cy="128" r="46" fill="#04342C"/>
+      <g class="look"><circle cx="78" cy="128" r="19" fill="#EEF2F4"/><circle cx="178" cy="128" r="19" fill="#EEF2F4"/></g>
+    </svg>
+    <h1>Suas câmeras no PC, sem passar pela nuvem</h1>
+    <p>Veja, grave e receba avisos das câmeras <b>Yoosee</b>, <b>iCSee/XMEye</b> e <b>RTSP</b>, direto pela rede de casa. Sem conta, sem anúncios, sem mensalidade.</p>
+    <p class="actions">
+      <a class="button" href="https://github.com/WEG0N/SeeYoo/releases/latest/download/SeeYoo-Instalador.exe">Baixar para Windows</a>
+      <a class="button quiet" href="https://github.com/WEG0N/SeeYoo">Ver o código</a>
+    </p>
+    <p class="small">Grátis e de código aberto. Windows 10 e 11 de 64 bits, 148 MB. <a href="#instalar">O Windows vai avisar: veja por quê</a>.</p>
+  </div>
+  <img class="hero-shot" src="img/grade.webp" width="1280" height="760" alt="SeeYoo com quatro câmeras ao vivo: entrada, garagem, quintal e sala" fetchpriority="high">
+</section>
+
+<p class="note">As telas são do programa de verdade. As cenas são desenhos feitos para a demonstração: nenhuma casa real aparece aqui.</p>
+
+<section class="band" id="recursos">
+  <h2>Ver: ao vivo, com som</h2>
+  <div class="split">
+    <img src="img/vivo.webp" width="1280" height="760" loading="lazy" alt="Câmera da entrada ao vivo, com botões embaixo e setas para mover">
+    <ul class="facts">
+      <li><b>Todas na mesma tela</b> ou uma por vez, em tela cheia.</li>
+      <li><b>A placa de vídeo faz o trabalho</b> pesado, em H.265 e H.264.</li>
+      <li><b>Setas para mover</b> a câmera, na tela e no teclado.</li>
+      <li><b>Zoom na roda do mouse</b>, clarear imagem escura, girar e tirar foto.</li>
+      <li><b>Janelinha</b> por cima dos outros programas.</li>
+      <li><b>Tela de vigia</b>, que não deixa o monitor apagar.</li>
+      <li><b>Volta sozinho</b> quando a câmera ou o Wi-Fi cai.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band deep">
+  <h2>Gravar: o dia inteiro em uma linha</h2>
+  <p class="lead">Cada marca é um evento. Clique nela e veja o que aconteceu.</p>
+  <img class="wide" src="img/gravacoes.webp" width="1280" height="760" loading="lazy" alt="Gravação do dia: vídeo em cima, linha do tempo com marcas de eventos embaixo">
+  <ul class="legend">
+    <li class="person">Pessoa</li><li class="animal">Animal</li><li class="vehicle">Veículo</li><li class="sound">Som alto</li><li class="motion">Movimento</li>
+  </ul>
+  <div class="split flip">
+    <img src="img/juntas.webp" width="1280" height="760" loading="lazy" alt="Quatro gravações tocando juntas, com uma linha do tempo para cada câmera">
+    <ul class="facts">
+      <li><b>O tempo todo ou só com movimento</b>, guardando também os 5 segundos antes.</li>
+      <li><b>Todas as câmeras juntas</b>, tocando no mesmo instante.</li>
+      <li><b>Salve só o trecho</b> que interessa: marque o início e o fim.</li>
+      <li><b>Proteja um trecho</b> para ele nunca ser apagado.</li>
+      <li><b>Você escolhe o espaço</b>, de 10 a 500 GB. Ao encher, saem as gravações mais antigas.</li>
+      <li><b>MP4 comum</b>, na sua pasta Vídeos, com a qualidade original da câmera.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Avisar: só do que importa</h2>
+  <p class="lead">O reconhecimento roda no seu computador. Ele sabe que é uma pessoa, um animal ou um veículo. Não sabe quem é, e nenhuma imagem sai daí.</p>
+  <div class="pair">
+    <figure><img src="img/linha.webp" width="1280" height="760" loading="lazy" alt="Linha desenhada no chão da entrada"><figcaption><b>Cruzou a linha.</b> Desenhe no chão e escolha o sentido.</figcaption></figure>
+    <figure><img src="img/eventos.webp" width="1280" height="760" loading="lazy" alt="Lista de eventos com foto, hora e câmera"><figcaption><b>Tudo na lista, com foto.</b> Filtre por câmera, tipo ou parte da imagem.</figcaption></figure>
+  </div>
+  <dl class="grid">
+    <div><dt>Pessoa parada</dt><dd>Avisa quando alguém fica muito tempo no mesmo lugar.</dd></div>
+    <div><dt>Área do pet</dt><dd>Saiba quando o bicho foi ao pote, à caminha ou ao portão.</dd></div>
+    <div><dt>Som alto</dt><dd>Latido, batida, grito ou vidro, comparado com o barulho normal.</dd></div>
+    <div><dt>Câmera tapada</dt><dd>Avisa se alguém cobrir ou virar a câmera, ou se a imagem sumir.</dd></div>
+    <div><dt>Áreas ignoradas</dt><dd>Pinte a TV, a cortina e a árvore para elas não atrapalharem.</dd></div>
+    <div><dt>Horário e dias</dt><dd>Só à noite, só no fim de semana: cada câmera tem o seu.</dd></div>
+  </dl>
+  <div class="split">
+    <img src="img/resumo.webp" width="1280" height="760" loading="lazy" alt="Resumo do dia por câmera, com gráfico por hora e fotos">
+    <div>
+      <h3>O dia em um minuto</h3>
+      <p>O resumo mostra quantas vezes cada coisa aconteceu, em que horas e com que fotos. Dá para receber um aviso todo dia, no horário que você escolher.</p>
+      <h3>A câmera acompanha</h3>
+      <p>Nas Yoosee, guarde posições e volte a elas com um clique, ou deixe a câmera girar sozinha para seguir uma pessoa ou um animal. Ela gira devagar: acompanha quem fica, não quem só passa.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band mint">
+  <div class="phone-row">
+    <img class="phone" src="img/celular.webp" width="389" height="845" loading="lazy" alt="Página do SeeYoo na largura de um celular, com quatro câmeras">
+    <div>
+      <h2>No celular, dentro de casa</h2>
+      <p>Ligue a página do SeeYoo e veja as câmeras no navegador do celular, do tablet ou da TV. Não precisa instalar nada neles.</p>
+      <ol>
+        <li>Em <b>Ajustes → Trava e navegador</b>, ligue a página e crie uma senha.</li>
+        <li>No celular, no mesmo Wi-Fi, digite o endereço que aparece na tela.</li>
+        <li>Se não abrir, permita o Python no Firewall do Windows, em redes privadas.</li>
+      </ol>
+      <p>O computador precisa estar ligado com o SeeYoo aberto. A página mostra imagem e som, sem mover a câmera. Ela usa <code>http</code>, sem criptografia: use só na sua rede e não abra a porta no roteador.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="cameras">
+  <h2>Câmeras que funcionam</h2>
+  <table class="stack">
+    <thead><tr><th></th><th>Yoosee / GW</th><th>iCSee / XMEye</th><th>Outras com RTSP</th></tr></thead>
+    <tbody>
+      <tr><th>Vídeo e gravação</th><td class="yes">Sim</td><td class="yes">Sim</td><td class="yes">Sim</td></tr>
+      <tr><th>Som</th><td class="yes">Sim</td><td class="yes">Sim</td><td>Se for G.711</td></tr>
+      <tr><th>Mover pelas setas</th><td class="yes">Sim</td><td class="yes">Sim</td><td>Depende da câmera</td></tr>
+      <tr><th>Avisos</th><td class="yes">Sim</td><td class="yes">Sim</td><td class="yes">Sim</td></tr>
+      <tr><th>Posições e seguir</th><td class="yes">Sim</td><td>Não</td><td>Não</td></tr>
+      <tr><th>Já testado com</th><td>Câmera real</td><td>Câmera simulada</td><td>Câmera simulada</td></tr>
+    </tbody>
+  </table>
+  <p>Tem uma iCSee, XMEye ou outra RTSP? <a href="https://github.com/WEG0N/SeeYoo/issues">Conte se funcionou</a>. Câmeras a bateria costumam dormir e não respondem pela rede local.</p>
+</section>
+
+<section class="band deep" id="instalar">
+  <h2>Instalar leva um minuto</h2>
+  <div class="split flip">
+    <img class="setup" src="img/instalador.webp" width="536" height="365" loading="lazy" alt="Instalador do SeeYoo, com a pasta e o botão Instalar">
+    <ol class="steps">
+      <li><b>Baixe o instalador.</b> São 148 MB e já vem tudo dentro.</li>
+      <li><b>Passe pelo aviso do Windows.</b> Clique em <em>Mais informações</em> e em <em>Executar assim mesmo</em>.</li>
+      <li><b>Clique em Instalar.</b> Não precisa ser administrador.</li>
+      <li><b>Adicione a câmera.</b> Clique em <em>+</em> e em <em>Procurar na rede</em>.</li>
+    </ol>
+  </div>
+  <div class="why">
+    <h3>Por que o Windows avisa?</h3>
+    <p>O instalador não tem assinatura digital paga, então o Windows não conhece o autor. Para conferir se o seu arquivo é o mesmo que foi publicado, abra o PowerShell na pasta do download e compare o resultado com o SHA-256 da <a href="https://github.com/WEG0N/SeeYoo/releases/latest">página da versão</a>:</p>
+    <pre><code>Get-FileHash .\SeeYoo-Instalador.exe</code></pre>
+    <p><b>Atualizar:</b> o SeeYoo avisa quando há versão nova e instala com um clique, em Ajustes. <b>Desinstalar:</b> pelas Configurações do Windows. Seus vídeos e fotos nunca são apagados.</p>
+    <p><a class="button" href="https://github.com/WEG0N/SeeYoo/releases/latest/download/SeeYoo-Instalador.exe">Baixar para Windows</a></p>
+  </div>
+</section>
+
+<section class="band" id="privacidade">
+  <h2>O que sai da sua rede: uma pergunta por dia</h2>
+  <p class="lead">O SeeYoo pergunta ao GitHub qual é a versão mais nova. Dá para desligar. Fora isso, ele só fala com as suas câmeras.</p>
+  <dl class="grid">
+    <div><dt>Senhas no cofre do Windows</dt><dd>Ficam no Gerenciador de Credenciais, nunca em um arquivo, e não vão no backup.</dd></div>
+    <div><dt>Trava</dt><dd>Senha, rosto, dedo ou PIN para mostrar as câmeras. Os vídeos na pasta Vídeos não ficam trancados.</dd></div>
+    <div><dt>Modo privacidade</dt><dd>O SeeYoo para de receber imagem e som. A câmera segue ligada para outros aplicativos.</dd></div>
+    <div><dt>Código aberto</dt><dd>Qualquer pessoa pode ler, conferir e melhorar, sob a licença GPL-3.0.</dd></div>
+  </dl>
+</section>
+
+<section class="band line" id="atalhos">
+  <h2>Atalhos do teclado</h2>
+  <ul class="keys">
+    <li><kbd>Setas</kbd> Mover a câmera</li><li><kbd>1</kbd> a <kbd>8</kbd> Ir para uma posição</li><li><kbd>+</kbd> <kbd>-</kbd> Zoom</li>
+    <li><kbd>M</kbd> Som</li><li><kbd>F</kbd> Tela cheia</li><li><kbd>P</kbd> Foto</li><li><kbd>G</kbd> Gravar e parar</li>
+    <li><kbd>H</kbd> Gravações</li><li><kbd>E</kbd> Eventos</li><li><kbd>A</kbd> Avisos</li><li><kbd>O</kbd> Posições</li>
+    <li><kbd>L</kbd> Clarear</li><li><kbd>R</kbd> Girar a imagem</li><li><kbd>J</kbd> Janelinha</li><li><kbd>V</kbd> Tela de vigia</li><li><kbd>Ctrl</kbd> <kbd>L</kbd> Trancar</li>
+  </ul>
+</section>
+
+<section class="band line" id="perguntas">
+  <h2>Perguntas</h2>
+  <div class="faq">
+    <details open><summary>Funciona fora de casa?</summary><p>Não direto. O caminho seguro é uma VPN até a rede de casa, como WireGuard ou Tailscale.</p></details>
+    <details><summary>Preciso da senha da câmera?</summary><p>Depende dela. Muitas Yoosee entram sem senha. Quando a câmera pede, o SeeYoo avisa.</p></details>
+    <details><summary>Posso continuar usando o aplicativo oficial?</summary><p>Sim, os dois funcionam juntos. Algumas câmeras aceitam poucas conexões ao mesmo tempo: se a imagem não vier, feche o outro.</p></details>
+    <details><summary>Dá para falar pela câmera?</summary><p>Ainda não. A fala usa um caminho próprio de cada fabricante.</p></details>
+    <details><summary>O computador precisa ficar ligado?</summary><p>Para gravar e avisar, sim, com o SeeYoo aberto. Ele pode ficar escondido perto do relógio e abrir junto com o Windows.</p></details>
+    <details><summary>Lê o cartão de memória ou a nuvem do fabricante?</summary><p>Não. O SeeYoo grava no seu computador.</p></details>
+    <details><summary>Tem para Android, Mac ou Linux?</summary><p>O SeeYoo é só para Windows. O <a href="https://github.com/Wennington123/YooFree">YooFree</a>, de onde ele veio, tem versões para os outros.</p></details>
+    <details><summary>Já uso o YooFree. Perco minhas câmeras?</summary><p>Não. O SeeYoo importa as câmeras do YooFree para computador na primeira vez que abre, e o YooFree continua como estava.</p></details>
+    <details><summary>Serve como alarme?</summary><p>Não conte só com ele. PC desligado, falta de luz ou de rede param tudo.</p></details>
+    <details><summary>A imagem ficou preta. E agora?</summary><p>Feche outros programas que estejam vendo a câmera e tire e ponha a câmera na tomada. Se continuar, <a href="https://github.com/WEG0N/SeeYoo/issues">abra uma issue</a> com o modelo da câmera.</p></details>
+  </div>
+</section>
+
+</main>
+
+<footer class="band deep">
+  <p><b>O SeeYoo nasceu do <a href="https://github.com/Wennington123/YooFree">YooFree</a></b>, de Wennington123 e colaboradores, que descobriram como conversar com essas câmeras. Esta é uma versão modificada, não oficial, sob a mesma licença, <a href="https://github.com/WEG0N/SeeYoo/blob/seeyoo/LICENSE.txt">GPL-3.0</a>. <a href="https://github.com/WEG0N/SeeYoo/blob/seeyoo/NOTICE.md">Veja o que mudou e os outros créditos</a>.</p>
+  <p>Sem ligação com Yoosee, Gwell, iCSee, XMEye ou Microsoft. As marcas são dos seus donos. Programa sem garantia.</p>
+  <p class="foot-links"><a href="https://github.com/WEG0N/SeeYoo">Código</a><a href="https://github.com/WEG0N/SeeYoo/releases">Versões</a><a href="https://github.com/WEG0N/SeeYoo/issues">Problemas e ideias</a><a href="#inicio">Voltar ao topo</a></p>
+</footer>
+
+<script>
+{
+  // os olhos do icone acompanham o mouse
+  const eyes = document.querySelector('.eyes'), look = eyes.querySelector('.look');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const turn = (x, y) => { look.style.transform = `translate(${x}px, ${y}px)`; };
+  turn(12, -12);
+  addEventListener('pointermove', e => {
+    if (still.matches) return;
+    const r = eyes.getBoundingClientRect();
+    const dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+    const far = Math.hypot(dx, dy) || 1, step = Math.min(24, far / 6);
+    turn(dx / far * step, dy / far * step);
+  }, { passive: true });
+}
+</script>
+</body>
+</html>
