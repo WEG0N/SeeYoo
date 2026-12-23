@@ -1,652 +1,416 @@
-# YooFree
+# SeeYoo
 
-Cliente **aberto e sem anúncios** para câmeras **Yoosee / GW (Gwell)**, **O‑KAM / VeePai (QC12)** e câmeras com **RTSP/ONVIF**, para **Android 7+**, **Windows** (x64 e ARM64), **Linux** (x86_64) e **macOS** (Apple Silicon e Intel).
+Suas câmeras no computador, **direto pela rede de casa**: **Yoosee / GW (Gwell)**, **iCSee / XMEye** e câmeras com **RTSP**, para **Windows 10 e 11**.
 
-Fala direto com a câmera na sua rede local: **sem nuvem, sem conta, sem IA,
-sem telemetria**. Só você e a sua câmera.
+Vídeo ao vivo com som, gravação, linha do tempo, avisos que reconhecem pessoa, animal e veículo, câmera que gira e página para ver no celular dentro de casa. **Sem conta, sem nuvem, sem anúncios, sem telemetria.**
 
-[![Licença: GPL-3.0](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-7C6CF0.svg)](LICENSE)
-[![Releases](https://img.shields.io/badge/releases-todas%20as%20plataformas-7C6CF0.svg)](../../releases)
-[![Downloads](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Wennington123/YooFree/main/.github/downloads.json)](../../releases)
-[![Build](https://github.com/Wennington123/YooFree/actions/workflows/build.yml/badge.svg)](../../actions)
-[![Site](https://img.shields.io/badge/site-yoofree.qd.je-8b7cf6)](https://yoofree.qd.je/)
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-apoie%20o%20projeto-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/wenningtondaquino)
-[![Zapstore](https://img.shields.io/badge/Zapstore-instalar-00D09C?logo=data:image/svg%2Bxml;base64,PHN2ZyB3aWR0aD0iMTkiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAxOSAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTE4LjgzNzkgMTMuOTcxMUw4Ljg0OTU2IDAuMzU2MDg2QzguMzA0NjQgLTAuMzg2Njg0IDcuMTA0MzggMC4xMjg0NzkgNy4zMDEwMyAxLjAyMDczTDkuMDQ2ODYgOC45NDIzMkM5LjE2MjY4IDkuNDY3ODMgOC43NDg4NyA5Ljk2MjY2IDguMTk2NDEgOS45NTkzTDAuODcxMDMyIDkuOTE0NzdDMC4xOTQ5MzQgOS45MTA2NiAtMC4yMjM5NzUgMTAuNjI5MyAwLjEyNjc0OCAxMS4xOTE2TDcuNjk3NDMgMjMuMzI5N0M3Ljk5OTU3IDIzLjgxNDEgNy43MzI2NCAyNC40NDQ3IDcuMTY3NDQgMjQuNTgxNkw1LjQwOTU4IDI1LjAwNzZDNC43MDE5OSAyNS4xNzkgNC41MTcyNyAyNi4wNzM0IDUuMTAxODYgMjYuNDk3NEwxMi40NTcyIDMxLjgzMjZDMTIuOTU1NCAzMi4xOTQgMTMuNjcxMSAzMS45NDExIDEzLjgxNDcgMzEuMzUyOUwxNS44NTA1IDIzLjAxNTJDMTYuMDEzNyAyMi4zNDY1IDE1LjMyODEgMjEuNzgwMSAxNC42NzYyIDIyLjA0NTJMMTMuMDY2MSAyMi43MDAxQzEyLjU2MTkgMjIuOTA1MiAxMS45OTEgMjIuNjA5MiAxMS44ODQ5IDIyLjA4NzdMMTAuNzUyMSAxNi41MjI0QzEwLjY0ODYgMTYuMDE0IDExLjAzOCAxNS41MzY1IDExLjU3MDQgMTUuNTE4OEwxOC4xNjM5IDE1LjI5OThDMTguODUyOSAxNS4yNzY5IDE5LjIzODMgMTQuNTE3IDE4LjgzNzkgMTMuOTcxMVoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo%3D&logoColor=white)](https://zapstore.dev/apps/br.yoofree.app)
-[![F-Droid](https://img.shields.io/f-droid/v/br.yoofree.app?logo=fdroid&logoColor=75A143)](https://f-droid.org/packages/br.yoofree.app)
-[![OpenAPK](https://img.shields.io/badge/OpenAPK-dispon%C3%ADvel-2ea44f)](https://www.openapk.net/yoofree/br.yoofree.app/)
+[![Licença: GPL-3.0](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-5DCAA5.svg)](LICENSE.txt)
+[![Versão](https://img.shields.io/github/v/release/WEG0N/SeeYoo?label=vers%C3%A3o&color=5DCAA5)](../../releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/WEG0N/SeeYoo/total?label=downloads&color=5DCAA5)](../../releases)
+[![Site](https://img.shields.io/badge/site-weg0n.github.io%2FSeeYoo-04342C)](https://weg0n.github.io/SeeYoo/)
 
-🌐 **Site oficial:** https://yoofree.qd.je/
+🌐 **Página do projeto:** https://weg0n.github.io/SeeYoo/
+⬇️ **Baixar:** [SeeYoo-Instalador.exe](../../releases/latest/download/SeeYoo-Instalador.exe) (148 MB)
+
+> O SeeYoo é uma **versão modificada do [YooFree](https://github.com/Wennington123/YooFree)**, de Wennington123, sob a mesma licença. Não é uma versão oficial do YooFree e não tem ligação com a Yoosee, a Gwell, o iCSee ou o XMEye.
 
 <p align="center">
-  <img src="assets/icon.svg" width="128" alt="YooFree">
+  <img src="docs/img/icone.svg" width="112" alt="Ícone do SeeYoo">
 </p>
 
 ## Sumário
 
 - [Demonstração](#demonstração)
-- [Versões](#versões)
+- [O que ele faz](#o-que-ele-faz)
+- [Câmeras que funcionam](#câmeras-que-funcionam)
 - [Pré-requisitos](#pré-requisitos)
 - [Instalação](#instalação)
-  - [Android](#android)
-  - [Linux](#linux)
-  - [macOS](#macos)
-  - [Windows](#windows)
+  - [Atualizar](#atualizar)
+  - [Desinstalar](#desinstalar)
 - [Uso](#uso)
-  - [Controles](#controles)
-  - [Onde ficam as gravações](#onde-ficam-as-gravações)
-  - [Descobrir o IP da câmera](#descobrir-o-ip-da-câmera)
+  - [Adicionar a câmera](#adicionar-a-câmera)
+  - [Atalhos do teclado](#atalhos-do-teclado)
+  - [Gravações](#gravações)
+  - [Avisos](#avisos)
+  - [Posições e seguir](#posições-e-seguir)
+  - [Ver no celular, dentro de casa](#ver-no-celular-dentro-de-casa)
+  - [Privacidade e trava](#privacidade-e-trava)
 - [Perguntas frequentes](#perguntas-frequentes)
-- [Diagnóstico e relatório de falhas](#diagnóstico-e-relatório-de-falhas)
+- [O que ele não faz](#o-que-ele-não-faz)
+- [Diagnóstico](#diagnóstico)
 - [Contribuição](#contribuição)
-  - [Compilar do código](#compilar-do-código)
+  - [Rodar do código](#rodar-do-código)
   - [Testes](#testes)
-  - [Publicando uma release](#publicando-uma-release)
+  - [Gerar o instalador](#gerar-o-instalador)
+  - [Publicar uma versão](#publicar-uma-versão)
   - [Estrutura do repositório](#estrutura-do-repositório)
-  - [Testes locais (Waydroid)](#testes-locais-waydroid)
-- [TODO](#todo)
-- [No futuro (implementações e sugestões)](#no-futuro-implementações-e-sugestões)
-- [Apoiar o projeto](#apoiar-o-projeto)
+- [O que mudou em relação ao YooFree](#o-que-mudou-em-relação-ao-yoofree)
 - [Segurança](#segurança)
-- [Licença](#licença)
+- [Licença e créditos](#licença-e-créditos)
 - [Contato](#contato)
 
 ## Demonstração
 
-<p align="center">
-  <img src="site/assets/shots/promo-1.jpg" width="23%" alt="Vídeo 1080p direto da câmera">
-  <img src="site/assets/shots/promo-2.jpg" width="23%" alt="Tela cheia no modo paisagem com HUD auto-oculto">
-  <img src="site/assets/shots/promo-3.jpg" width="23%" alt="Gravação local ilimitada">
-  <img src="site/assets/shots/promo-4.jpg" width="23%" alt="Sem nuvem, sem conta, sem anúncio">
-</p>
+As telas são do aplicativo de verdade. As cenas são desenhos animados feitos para a demonstração: nenhuma casa real aparece aqui.
 
-## Versões
+| Todas as câmeras | Uma câmera, com os controles |
+|---|---|
+| ![Quatro câmeras ao vivo na mesma tela](docs/img/grade.webp) | ![Câmera da entrada ao vivo, com os botões e as setas de mover](docs/img/vivo.webp) |
+| **Linha do tempo** | **Todas as gravações juntas, na mesma hora** |
+| ![Gravação do dia com marcas coloridas dos eventos](docs/img/gravacoes.webp) | ![Quatro gravações tocando no mesmo instante](docs/img/juntas.webp) |
+| **Lista de eventos, com foto** | **Avisar quando alguém cruza a linha** |
+| ![Eventos com foto, hora e câmera](docs/img/eventos.webp) | ![Linha desenhada no chão da entrada](docs/img/linha.webp) |
+| **Resumo do dia** | **Tema claro** |
+| ![Resumo do dia por câmera, com gráfico por hora](docs/img/resumo.webp) | ![Grade de câmeras no tema claro](docs/img/claro.webp) |
 
-| Plataforma | Pacote | Onde pegar |
-|---|---|---|
-| **Android** 7+ | `YooFree-1.1.0.apk` (assinado) | [APK direto](../../releases/download/android-latest/YooFree.apk) · [F-Droid](https://f-droid.org/packages/br.yoofree.app/) · [OpenAPK](https://www.openapk.net/yoofree/br.yoofree.app/) · [Zapstore](https://zapstore.dev/apps/br.yoofree.app) · [Komi Store](https://github-store.org/app?repo=Wennington123/YooFree) · [RepoStore](https://repostore.in/) |
-| **Linux** x86_64 | `YooFree-x86_64.AppImage` 0.3.2 (sem root) | [AppImage direto](../../releases/download/desktop-latest/YooFree-x86_64.AppImage) · [tar.gz + install.sh](../../releases/download/desktop-latest/yoofree-desktop.tar.gz) |
-| **macOS** Apple Silicon | `YooFree-arm64.dmg` 0.3.2 (M1/M2/M3/M4) | [DMG direto](../../releases/download/desktop-latest/YooFree-arm64.dmg) · [.zip](../../releases/download/desktop-latest/YooFree-arm64.zip) |
-| **macOS** Intel | `YooFree-x86_64.dmg` 0.3.2 | [DMG direto](../../releases/download/desktop-latest/YooFree-x86_64.dmg) · [.zip](../../releases/download/desktop-latest/YooFree-x86_64.zip) |
-| **Windows** x64 | `YooFree-Setup-x64.exe` 0.3.2 (Intel/AMD) | [Instalador](../../releases/download/desktop-latest/YooFree-Setup-x64.exe) · [portátil .zip](../../releases/download/desktop-latest/YooFree-windows-x64.zip) |
-| **Windows** ARM64 | `YooFree-Setup-arm64.exe` 0.3.2 (Snapdragon, Galaxy Book Go, Surface ARM) | [Instalador](../../releases/download/desktop-latest/YooFree-Setup-arm64.exe) · [portátil .zip](../../releases/download/desktop-latest/YooFree-windows-arm64.zip) |
-| **iOS** 15+ | `YooFree-unsigned.ipa` 0.1.0 (beta, sem assinatura) | [IPA direto](../../releases/download/ios-latest/YooFree-unsigned.ipa) · [fonte SideStore/Feather/AltStore](https://yoofree.qd.je/ios/apps.json) · [como instalar](https://yoofree.qd.je/ios.html) |
+## O que ele faz
 
-As versões são publicadas separadas por plataforma: tags `v1.x` (Android) e
-`desktop-v0.x` (Linux, macOS e Windows). No momento Linux, macOS e Windows
-estão na 0.3.2; os links acima apontam para os aliases
-`android-latest` e `desktop-latest`, que são atualizados a cada release — a
-versão exata fica na página da release.
+**Ver**
 
-> **Já funcionam sem aprovação:** [F-Droid](https://f-droid.org/packages/br.yoofree.app/)
-> (publicado), [OpenAPK](https://www.openapk.net/yoofree/br.yoofree.app/),
-> [Obtainium](https://github.com/ImranR98/Obtainium)
-> (toque [aqui](obtainium://app/%7B%22id%22%3A%22br.yoofree.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FWennington123%2FYooFree%22%2C%22author%22%3A%22Wennington123%22%2C%22name%22%3A%22YooFree%22%7D)
-> no celular com o app instalado), **Komi Store** (o link acima abre o app
-> direto na página do YooFree) e **RepoStore** — ambos
-> indexam releases do GitHub; no RepoStore basta buscar `YooFree`.
-> **IzzyOnDroid** segue em revisão — o link entra aqui assim que aprovar.
+- 📹 Vídeo ao vivo H.265 ou H.264, decodificado pela placa de vídeo quando ela dá conta (ou pelo processador)
+- 🔊 Som da câmera
+- 🔲 Todas as câmeras na mesma tela
+- 🔍 Zoom de 1x a 5x na roda do mouse, e o zoom da própria câmera, se ela tiver
+- 💡 Clarear a imagem escura, girar e tirar foto
+- 🪟 Janelinha que fica por cima dos outros programas
+- 🖥️ Tela de vigia: câmeras em tela cheia, sem o monitor apagar
+- 🔁 Reconexão sozinha quando a câmera cai
 
-Todas as versões têm o mesmo núcleo (vídeo, PTZ, zoom, girar e gravação local):
+**Gravar**
 
-- 📹 **Vídeo ao vivo** HEVC/H.265 ou H.264/AVC, até 1080p, direto da câmera
-- 🔁 **Reconexão automática**: se a conexão cair, o app tenta de novo sozinho
-  (2s a 10s de espera, até 5 tentativas) sem você tocar em nada
-- 🕹️ **PTZ**: mover a câmera (cima / baixo / esquerda / direita) — toque dá um passo, **segurar move continuamente** e soltar para; no Android, ONVIF `ContinuousMove` com fallback RTSP
-- 🔍 **Zoom**: `−` / `+` segurado manda o **zoom da câmera** (ótico/digital do firmware); pinça de dois dedos é o zoom digital de 1x a 5x da tela (toque duplo volta pro 1x)
-- 🎥 **Gravação local** em MP4 (sem re-encode, sem nuvem; no Android começa no primeiro IDR)
-- 🔄 **Girar** a imagem em 90° (útil se a câmera estiver "de cabeça pra baixo")
-- 💡 **Tela sempre ativa** enquanto assiste — não apaga por inatividade durante a transmissão
-- 🌐 **Português e inglês**: o inglês é o padrão (fallback) e o português (Brasil) entra automaticamente quando o sistema está em português — escolha também por app em *Configurações do Android → Apps → YooFree → Idioma*
-- 🎛️ **Configurações (Android, em tela cheia)**: tema, inverter PTZ, protocolo PTZ (Automático/RTSP/ONVIF), aviso de release opt-in, diagnóstico/exportar relatório, otimização de bateria, glossário e apoio ao projeto
-- 🎨 **Interface Material 3**: tema claro/escuro, cores tonais, ícones do sistema e transições suaves; o vídeo ocupa a tela toda no modo paisagem (barras do sistema escondidas)
+- ⏺️ Pelo botão, o tempo todo ou só quando algo se mexe (guardando 5 segundos antes)
+- 🎞️ Sem recomprimir: a qualidade é a da câmera e o processador descansa
+- 🕒 Linha do tempo do dia, com marcas coloridas para pessoa, animal, veículo, som e movimento
+- 🧩 Gravações de todas as câmeras tocando juntas, na mesma hora
+- ✂️ Marcar início e fim e salvar só o trecho
+- 🛡️ Proteger um trecho, para nunca ser apagado
+- 💾 Limite de espaço de 10 a 500 GB; ao encher, saem as mais antigas
 
-O Android ainda tem **modo paisagem** com HUD que **some sozinho** e volta com
-um toque na tela, **zoom por gesto** de dois dedos, **som** da câmera, **busca
-automática** da câmera na rede (portas 554, 10554 e 10555), **URL RTSP completa**
-(`rtsp://usuário:senha@host:porta/caminho`), **diagnóstico v2** que sobrevive ao
-app ser fechado e **dica de economia de bateria** após quedas repetidas. O
-desktop (Linux, macOS e Windows 0.3.2) tem grade multi‑câmera,
-XMEye/iCSee (DVRIP), PTZ com fallback ONVIF→RTSP, zoom (1x–5x), girar, gravar
-H.264/H.265 a partir do IDR, código decidido pelo SDP/probe, senha
-Digest/Basic, keepalive de 10s, busca nas portas 554/10554/10555 e caminhos
-O‑KAM/VeePai/QC12; lá o IP é digitado e o som ainda não está implementado.
+**Avisar**
+
+- 🚶 Pessoa, 🐕 animal ou 🚗 veículo, reconhecidos **no seu computador**
+- 📏 Alguém cruzou uma linha que você desenhou
+- ⏱️ Pessoa parada por muito tempo
+- 🐾 Área do pet: o pote, a caminha, o portão
+- 🔔 Som alto (latido, batida, grito, vidro)
+- 🙈 Câmera tapada ou virada, e câmera sem imagem
+- 🎨 Áreas ignoradas, pintadas com o mouse: TV, cortina, árvore
+- 📅 Horário e dias da semana por câmera, e o resumo do dia
+
+**Mover**
+
+- 🕹️ Setas na tela e no teclado; segurar move sem parar
+- 📌 Posições guardadas: um clique leva a câmera de volta
+- 🎯 Girar sozinha para seguir pessoa ou animal
+
+**Cuidar**
+
+- 🔒 Trava com senha ou Windows Hello
+- 🌙 Modo privacidade: para de receber imagem e som, por um tempo ou até você desligar
+- 📱 Página para ver as câmeras no celular, dentro de casa
+- 🔄 Atualização pelo próprio aplicativo
+- 📦 Backup das configurações (sem as senhas)
+- 🎨 Tema claro e escuro
+
+## Câmeras que funcionam
+
+| | Yoosee / GW | iCSee / XMEye | Outras com RTSP |
+|---|---|---|---|
+| **Vídeo ao vivo e gravação** | ✅ | ✅ | ✅ |
+| **Som** | ✅ | ✅ | ✅ se a câmera mandar em G.711 |
+| **Mover pelas setas** | ✅ | ✅ | Depende da câmera (ONVIF) |
+| **Avisos e reconhecimento** | ✅ | ✅ | ✅ |
+| **Posições guardadas e seguir** | ✅ | ❌ | ❌ |
+| **Achar sozinho na rede** | ✅ | ✅ | ✅ se usar porta comum |
+| **Já testado com** | câmera real | câmera simulada | câmera simulada |
+
+> Tem uma iCSee/XMEye ou outra câmera RTSP? Conte se funcionou em uma [issue](../../issues). Isso ajuda muito.
+
+Câmeras a bateria costumam dormir e não respondem pela rede local.
 
 ## Pré-requisitos
 
 | | Requisito |
 |---|---|
-| **Android** | Android 7.0 (API 24) ou superior — o app compila com `compileSdk 34` / `targetSdk 34` |
-| **Linux** | x86_64, glibc 2.35 ou superior (Ubuntu 22.04+, Debian 12+, Fedora 36+, Arch, openSUSE e derivadas). O AppImage já traz Python, PySide6 e FFmpeg |
-| **macOS** | 12 (Monterey) ou superior, Apple Silicon ou Intel. O `.dmg` já traz Python, PySide6 e FFmpeg |
-| **Windows** | Windows 10 ou 11, **x64** (Intel/AMD) ou **ARM64** (Snapdragon, Galaxy Book Go, Surface ARM; ARM64 exige Windows 11 ARM). O instalador e o `.zip` portátil já trazem Python, PySide6 e FFmpeg |
-| **Rede** | Celular/computador no **mesmo Wi‑Fi** da câmera |
-| **Câmera** | Yoosee / GW (Gwell) em `IP:554`, O‑KAM/VeePai/QC12 em `IP:10554`/`10555` (`tcp/av0_0`, `av0_1`) ou qualquer câmera com URL RTSP (`rtsp://usuário:senha@host:porta/caminho`). Senha só se o firmware exigir (HTTP Digest/Basic, usuário `admin`) |
+| **Windows** | Windows 10 22H2 ou Windows 11, **64 bits (Intel/AMD)**. Testado no Windows 11 |
+| **Espaço** | 330 MB para o aplicativo, mais o que você escolher para as gravações |
+| **Rede** | Computador e câmera na **mesma rede de casa** (cabo ou Wi-Fi) |
+| **Câmera** | Já configurada no aplicativo oficial dela e ligada ao Wi-Fi |
+
+O instalador já traz tudo: Python, Qt, FFmpeg e o reconhecimento. Não precisa instalar mais nada nem ser administrador.
 
 ## Instalação
 
-### Android
+1. Baixe o [**SeeYoo-Instalador.exe**](../../releases/latest/download/SeeYoo-Instalador.exe).
+2. Abra o arquivo. Se aparecer **"O Windows protegeu o computador"**, clique em **Mais informações** e depois em **Executar assim mesmo**.
+3. Clique em **Instalar**. Ele cria o atalho no Menu Iniciar e, se você quiser, na área de trabalho.
 
-1. Baixe o APK direto da
-   [última release](../../releases/download/android-latest/YooFree.apk), ou instale e
-   receba as atualizações pelo [F-Droid](https://f-droid.org/packages/br.yoofree.app/),
-   [Zapstore](https://zapstore.dev/apps/br.yoofree.app),
-   [Komi Store](https://github-store.org/app?repo=Wennington123/YooFree) ou
-   busque `YooFree` no [RepoStore](https://repostore.in/).
-2. Autorize "instalar de fontes desconhecidas" quando o Android pedir.
-3. Abra o app, toque em **Buscar** para achar a câmera na sua rede (ou digite o
-   **IP da câmera**, ex.: `192.168.1.2`) e toque em **Conectar**.
+<p align="center"><img src="docs/img/instalador.webp" width="430" alt="Instalador do SeeYoo"></p>
 
-> **Atualizando de uma versão anterior à 0.7?** Desinstale a antiga antes: a 0.7
-> em diante é assinada com chave de release, e o Android não deixa instalar por
-> cima de uma build com assinatura diferente.
+> **Por que o Windows avisa?** O instalador não tem assinatura digital paga, então o Windows não conhece o autor. Para conferir se o arquivo é o mesmo publicado aqui, compare o SHA-256 com o da [página da versão](../../releases/latest):
 >
-> Da 0.7 em diante (inclusive todas as 1.0.x e 1.1.x) a atualização vai por cima,
-> sem perder configurações — a chave de assinatura é a mesma.
+> ```powershell
+> Get-FileHash .\SeeYoo-Instalador.exe
+> ```
 
-### Linux
+**Sem janela**, para quem instala por script:
 
-AppImage: um arquivo, sem root.
-
-```bash
-curl -fLO https://github.com/Wennington123/YooFree/releases/download/desktop-latest/YooFree-x86_64.AppImage
-chmod +x YooFree-x86_64.AppImage
-./YooFree-x86_64.AppImage                  # abre a janela
-./YooFree-x86_64.AppImage --host 192.168.1.2
+```powershell
+.\SeeYoo-Instalador.exe /S                       # instala na pasta padrão
+.\SeeYoo-Instalador.exe /S /pasta=D:\SeeYoo      # em outra pasta
+.\SeeYoo-Instalador.exe /S /sematalho            # sem atalho na área de trabalho
 ```
 
-- Sem FUSE (ou erro de montagem)? `./YooFree-x86_64.AppImage --appimage-extract-and-run`
-- Integração com o menu: [AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher)
-- Câmera que pede senha: campo **senha** na janela, ou `--password` /
-  `YOOFREE_RTSP_PASSWORD`
-- **0.3.2**: grade multi‑câmera, XMEye/iCSee, O‑KAM/VeePai/QC12 (portas
-  10554/10555), codec decidido pelo SDP/probe (H.264 ou H.265), gravação
-  H.264/H.265 a partir do primeiro IDR, PTZ ONVIF com fallback RTSP, senha
-  Digest/Basic e CSD in-band reanexado no keyframe (corrige a tela preta no
-  Linux com o RTSP conectado)
-- O keepalive RTSP vai a cada 10s e a conexão reconecta sozinha (com espera
-  crescente até 30s) se cair
+A pasta padrão é `%LOCALAPPDATA%\Programs\SeeYoo`.
 
-Alternativa via `install.sh` (detecta pacman/apt/dnf/zypper/apk/xbps/emerge,
-instala em `~/.local`, cria o comando `yoofree` + atalho no menu com ícone):
+### Atualizar
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/Wennington123/YooFree/main/desktop/packaging/install.sh | bash
-```
+O SeeYoo pergunta ao GitHub, uma vez por dia, se há versão nova. Quando houver, abra **Ajustes → Atualização** e clique em **Atualizar**. Ele baixa o instalador, confere o tamanho e o SHA-256, troca os arquivos e abre de novo. Nada é instalado sem o seu clique.
 
-Detalhes de build e estrutura: [desktop/README.md](desktop/README.md).
+Dá para desligar a procura diária no mesmo lugar. Também dá para baixar o instalador novo e abrir por cima: câmeras, configurações e gravações continuam.
 
-### macOS
+### Desinstalar
 
-Baixe o `.dmg` da sua arquitetura — **arm64** (Apple Silicon: M1/M2/M3/M4) ou
-**x86_64** (Intel) — abra e arraste o **YooFree** para a pasta *Aplicativos*.
-
-O app não passa pela App Store nem é notarizado (notarização exige conta paga
-da Apple), então na primeira abertura o Gatekeeper avisa. Libere uma vez:
-
-1. Tente abrir o app e feche o aviso.
-2. **Ajustes do Sistema → Privacidade e Segurança** → role até *"YooFree foi
-   bloqueado"* → **Abrir Mesmo Assim**.
-
-Ou, pelo Terminal:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/YooFree.app
-open /Applications/YooFree.app
-```
-
-Na primeira conexão o macOS pergunta se o YooFree pode acessar a **rede local**
-— é por aí que ele fala com a câmera (`IP:554` ou a porta/URL da sua câmera).
-Sem essa permissão o vídeo não chega.
-
-Pela linha de comando (já conectando):
-
-```bash
-open -a YooFree --args --host 192.168.1.2
-```
-
-> A assinatura é ad-hoc (sem conta de desenvolvedor): o binário sai do mesmo
-> workflow deste repositório, então dá para conferir o SHA-256 na release.
-
-### Windows
-
-Escolha a arquitetura em **Configurações → Sistema → Sobre → Tipo de sistema**:
-
-| Arquitetura | Instalador | Portátil |
-|---|---|---|
-| **x64** (Intel/AMD) | [`YooFree-Setup-x64.exe`](../../releases/download/desktop-latest/YooFree-Setup-x64.exe) | [`YooFree-windows-x64.zip`](../../releases/download/desktop-latest/YooFree-windows-x64.zip) |
-| **ARM64** (Snapdragon, Galaxy Book Go, Surface ARM) | [`YooFree-Setup-arm64.exe`](../../releases/download/desktop-latest/YooFree-Setup-arm64.exe) | [`YooFree-windows-arm64.zip`](../../releases/download/desktop-latest/YooFree-windows-arm64.zip) |
-
-- **Instalador**: cria atalho no Menu Iniciar (e opcionalmente na Área de
-  Trabalho), com ícone próprio, e desinstala pelo Painel de Controle. Não exige
-  administrador.
-- **Portátil**: descompacte e rode `YooFree.exe` — não instala nada nem mexe no
-  registro.
-- Roda no **Windows 10/11** (ARM64 no Windows 11 ARM). O PyInstaller não faz
-  cross-compile: cada arquitetura é gerada no runner nativo correspondente em
-  `.github/workflows/desktop-windows.yml` (PyAV/FFmpeg empacotado, sem depender
-  de codecs instalados).
-- O `.exe` não tem assinatura de código paga: o SmartScreen pode avisar na
-  primeira execução — **Mais informações → Executar assim mesmo**.
-- Grava em `%USERPROFILE%\Videos\YooFree\`.
+**Configurações do Windows → Aplicativos → SeeYoo → Desinstalar.** Suas câmeras e configurações ficam guardadas, a não ser que você marque a opção de apagar. **Vídeos e fotos nunca são apagados.**
 
 ## Uso
 
-### Controles
+### Adicionar a câmera
 
-| Ação | Como |
+1. Configure a câmera no aplicativo oficial dela, como de costume.
+2. No SeeYoo, clique em **+** e depois em **Procurar na rede**. Escolha a câmera na lista.
+3. Se ela pedir senha, abra **Senha e tipo de câmera**.
+
+<p align="center"><img src="docs/img/busca.webp" width="640" alt="Lista de câmeras achadas na rede"></p>
+
+Se não achar, digite o IP da câmera. Ele aparece no roteador ou no aplicativo oficial, nas informações de rede da câmera. Fixe esse IP no roteador (reserva DHCP) para ele não mudar.
+
+**Outra (RTSP):** informe o IP, o usuário, a senha e o caminho RTSP que o fabricante indica.
+
+**Já usava o YooFree no computador?** O SeeYoo importa as câmeras na primeira vez que abre.
+
+### Atalhos do teclado
+
+| Tecla | Na câmera ao vivo |
 |---|---|
-| **PTZ** | Setas na dock: toque = um passo, segurar = mover contínuo, soltar = parar (inverta o sentido em *Configurações → inverter PTZ*; escolha Automático/RTSP/ONVIF em *Protocolo PTZ*) |
-| **Zoom** | Segurar `−` / `+` = zoom da câmera; toque = passo do zoom digital — pinça de dois dedos também, toque duplo alterna 1x ↔ 2x |
-| **Mover o enquadramento** | Arraste com dois dedos depois do zoom |
-| **Girar** | Botão de girar (90° por toque) |
-| **Gravar** | Botão de gravar — para salvar, toque de novo |
-| **Som** | Botão de volume (Android) |
-| **Tela cheia** | Deite o celular: o vídeo ocupa a tela toda e o HUD (controles) **some em 5 segundos** — um toque mostra ou esconde |
-| **Tema e idioma** | *Configurações* (engrenagem) → tema; idioma por app em *Configurações do Android → Apps → YooFree → Idioma* |
+| Setas | Mover a câmera |
+| `1` a `8` | Ir para uma posição guardada |
+| `O` | Posições |
+| `+` / `-` | Zoom |
+| `M` | Som |
+| `F` | Tela cheia |
+| `P` | Tirar foto |
+| `G` | Gravar e parar |
+| `H` | Gravações |
+| `E` | Eventos |
+| `A` | Avisos |
+| `L` | Clarear |
+| `R` | Girar a imagem |
+| `J` | Janelinha |
+| `V` | Tela de vigia |
+| `Ctrl`+`L` | Trancar (com a trava ligada) |
+| `Backspace` | Voltar |
 
-### Onde ficam as gravações
+| Tecla | Nas gravações |
+|---|---|
+| `Espaço` | Tocar e pausar |
+| `←` / `→` | Voltar 10 s e avançar 30 s |
+| `B` / `N` | Evento anterior e próximo |
+| `I` / `O` | Marcar início e fim do trecho |
 
-`Android/data/br.yoofree.app/files/YooFree/` no celular. O arquivo é um MP4
-H.265 ou H.264 escrito direto do stream — sem re-encode, então a qualidade é a
-mesma da câmera e a gravação não gasta CPU.
+### Gravações
 
-### Descobrir o IP da câmera
+- Pelo botão e trechos salvos: `Vídeos\SeeYoo`
+- Gravação automática: `Vídeos\SeeYoo\Gravação contínua`, em partes de até 10 minutos
+- Fotos: `Imagens\SeeYoo`
 
-O jeito mais fácil: **toque em `Buscar`** no app — ele varre o seu Wi‑Fi nas
-portas 554, 10554 e 10555 e lista as câmeras encontradas.
+São arquivos MP4 comuns, que abrem em qualquer programa. A gravação automática começa **desligada**: ligue em **Gravações → Gravar**. O limite padrão é de 30 GB, e só a gravação automática é apagada quando ele enche; o que você salvou pelo botão e o que protegeu ficam.
 
-Se preferir na mão:
+### Avisos
 
-1. Configure a câmera normalmente no app oficial da Yoosee.
-2. Veja os dispositivos conectados no seu roteador — a câmera aparece com um IP
-   tipo `192.168.1.2`.
-3. Ou, no app oficial: **Configurações da câmera → Informações da rede**.
+Abra uma câmera e aperte `A`. O reconhecimento usa o modelo [D-FINE](https://github.com/Peterande/D-FINE), roda no processador do seu PC e só olha quando algo se mexe. Ele sabe dizer que é uma pessoa, mas **não sabe quem é**.
 
-> Dica: fixe o IP no roteador (reserva DHCP) pra ele não mudar depois.
+<p align="center"><img src="docs/img/avisos.webp" width="640" alt="Avisos: reconhecer pessoa, animal e veículo"></p>
+
+O SeeYoo precisa estar aberto para gravar e avisar. Ao fechar a janela com algo ligado, ele continua perto do relógio; para sair de verdade, clique com o botão direito no ícone. Em **Ajustes** dá para abrir com o Windows.
+
+### Posições e seguir
+
+Só em câmeras Yoosee, que não informam para onde estão apontadas. O SeeYoo guarda uma imagem de cada posição e acha o caminho de volta comparando com a imagem ao vivo.
+
+Seguir gira a câmera devagar: acompanha quem fica no lugar, não quem só passa. Sem ver ninguém por 30 segundos, ela volta.
+
+### Ver no celular, dentro de casa
+
+<img src="docs/img/celular.webp" width="210" align="right" alt="Página do SeeYoo na largura de um celular">
+
+1. Abra **Ajustes → Trava e navegador** e ligue **Ver as câmeras em outros aparelhos da casa**.
+2. Crie uma senha com 8 caracteres ou mais.
+3. No celular, no mesmo Wi-Fi, digite o endereço que aparece, como `http://192.168.0.10:8090`.
+4. Se não abrir, o Windows está bloqueando a entrada. Quando ele perguntar sobre o Python, permita em redes privadas, e confira se o seu Wi-Fi está marcado como rede privada.
+
+O computador precisa estar ligado com o SeeYoo aberto. A página mostra imagem e som; não move a câmera nem abre gravações.
+
+A senha não viaja pela rede, mas a página usa `http`, sem criptografia: quem tem acesso à sua rede pode, em tese, ver o que passa. **Não abra essa porta no roteador.**
+
+<br clear="right">
+
+### Privacidade e trava
+
+- **Modo privacidade** (olho riscado): o SeeYoo para de receber imagem e som e não grava. A câmera segue ligada, então outros aplicativos ainda podem vê-la.
+- **Trava** (`Ctrl`+`L`): pede a senha ou o Windows Hello para mostrar as câmeras. Os vídeos na pasta Vídeos não ficam trancados.
 
 ## Perguntas frequentes
 
 **Preciso da senha da câmera?**
-Normalmente não. O YooFree conecta sem senha na maioria das firmwares (o SETUP
-vai direto, sem DESCRIBE). Algumas firmwares desafiam o `DESCRIBE` e fecham a
-conexão se o SETUP chegar sem autenticação — nessas, informe a senha no app
-(HTTP Digest ou Basic, usuário padrão `admin`). Também dá para digitar a URL
-completa: `rtsp://usuário:senha@IP:porta/caminho`. Se aparecer "a câmera fechou
-a conexão", tente preencher o campo de senha (Android e desktop).
+Depende dela. Muitas Yoosee entram sem senha. Quando a câmera pede, o SeeYoo avisa. A senha fica no Gerenciador de Credenciais do Windows, nunca em um arquivo.
 
-**Minha câmera O‑KAM / VeePai / QC12 conecta mas não mostra imagem. O que fazer?**
-Essa linha usa portas e caminhos próprios. No app oficial da câmera, ative a
-opção de **senha em texto puro** (*Plaintext password*) e defina uma senha. No
-YooFree, digite `IP:10554` com a senha (o app testa `tcp/av0_0` e os demais
-presets) ou a URL completa — por exemplo,
-`rtsp://admin:senha@192.168.1.50:10554/tcp/av0_0` (principal),
-`.../tcp/av0_1` (substream) ou `IP:10555/tcp/av0_0` (segunda lente). Se o
-stream principal for pesado, tente o substream. Câmeras a bateria podem dormir
-e não entregar RTSP até acordar; vale testar a URL antes no VLC.
-
-**O app pede permissão de notificação? Para quê?**
-Só se você **ligar** o aviso de release em *Configurações*. Ele fica desligado
-por padrão; ao ligar no Android 13+ o sistema pede `POST_NOTIFICATIONS`. A
-verificação é diária via `JobScheduler` e só abre o APK no navegador — o app
-não instala nada sozinho. Sem o aviso ligado, nenhuma verificação em segundo
-plano acontece. O app não pede localização, microfone nem armazenamento.
-
-**Aparece "app não instalado". O que fazer?**
-Quase sempre é permissão de instalação ou download incompleto. O caminho mais
-simples é instalar pelo [F-Droid](https://f-droid.org/packages/br.yoofree.app/):
-ele já tem a permissão necessária e ainda avisa das atualizações. Pelo APK
-direto, confira o tamanho do arquivo (o `YooFree.apk` tem cerca de **1,6 MB**;
-se estiver menor, o download falhou) e libere a fonte que abre o APK:
-
-*Configurações → Apps → Todos os apps → (navegador, ex.: Chrome) → Instalar apps
-desconhecidos → Permitir desta fonte*
-
-Se já existir um YooFree instalado de uma versão anterior à 0.7, desinstale
-antes (a assinatura mudou). E não instale uma versão mais antiga por cima de uma
-mais nova: o Android recusa o downgrade com a mesma mensagem.
-
-**Fala com a nuvem da Yoosee?**
-Não. A conexão é direta com a câmera (RTSP/ONVIF), na sua rede local. A única
-consulta externa é a verificação de atualização descrita em *Segurança*.
-
-**E as gravações na nuvem (eventos de movimento)?**
-Aí entra o "premium" do app oficial: são clipes que a câmera manda pra nuvem da
-Yoosee, e a versão grátis do app deles só deixa ver alguns segundos. O YooFree
-**não acessa essa nuvem** — é serviço fechado, amarrado à conta deles, e o
-projeto é "sem nuvem" por princípio (não reimplementa nem contorna). Mods
-"desbloqueados" do app oficial são APK pirata, geralmente desatualizado e sem
-garantia nenhuma de segurança. O que o YooFree oferece no lugar: **gravação
-local ilimitada de graça** (o botão de gravar salva MP4 no próprio celular) e,
-no futuro, leitura das gravações do **cartão SD** da câmera pela rede local
-(veja o roteiro abaixo).
+**Ele manda algo para a internet?**
+Só pergunta ao GitHub qual é a versão mais nova, uma vez por dia, e dá para desligar. Nenhuma imagem, som, senha ou lista de câmeras sai da sua rede.
 
 **Funciona fora de casa?**
-Não direto pela internet — a rota confiável é uma VPN (WireGuard/Tailscale) até
-a rede de casa; o estudo completo está em
-[docs/research/RESEARCH-REMOTE-ACCESS.md](docs/research/RESEARCH-REMOTE-ACCESS.md).
-Com VPN (ou um túnel/port-forward), digite o IP como `ip:porta` no app e, se o
-RTSP exigir senha, informe no campo de senha.
+Não direto. O caminho seguro é uma VPN até a rede de casa, como WireGuard ou Tailscale.
 
-**Por que um cliente RTSP próprio?**
-Porque essas câmeras **não falam RTSP padrão**: o `DESCRIBE` responde
-`400 Bad Request` quando o cliente manda autenticação, então players prontos
-(VLC, ffmpeg, ExoPlayer, GStreamer) não conseguem ler o SDP. O YooFree faz o
-mínimo que a câmera aceita (`SETUP` + `PLAY`; PTZ por `SET_PARAMETER` e, quando
-o firmware ignora o 200 OK, ONVIF `ContinuousMove`) e depacketiza HEVC e H.264
-na mão. Para outras câmeras, aceita URL RTSP completa e caminhos O‑KAM/VeePai.
+**Posso continuar usando o aplicativo oficial?**
+Sim, os dois funcionam juntos. Algumas câmeras aceitam poucas conexões ao mesmo tempo; se a imagem não vier, feche o aplicativo oficial.
 
-**Por que o Android não usa o MediaMuxer?**
-Porque em vários aparelhos (ex.: Samsung) o `MediaMuxer` **crasha nativamente**
-com HEVC. O YooFree tem um **muxer MP4 próprio**, que escreve os boxes na mão.
+**A imagem fica preta.**
+Feche outros programas que estejam vendo a câmera e tire e ponha a câmera na tomada. Se continuar, abra uma [issue](../../issues) com o modelo da câmera e o [diagnóstico](#diagnóstico).
 
-**Posso usar em mais de uma câmera?**
-Hoje conecta em uma por vez (essas câmeras costumam aceitar poucas sessões RTSP
-simultâneas). Suporte a múltiplas câmeras está nos planos.
+**Ouço a câmera, mas dá para falar por ela?**
+Ainda não. A fala usa um caminho próprio de cada fabricante.
 
-## Diagnóstico e relatório de falhas
+**Quantas câmeras ele aguenta?**
+Não há limite fixo; depende do seu PC e do Wi-Fi. As gravações de todas juntas mostram até 9 ao mesmo tempo.
 
-Se a câmera travar ou a imagem ficar preta, abra *Configurações → Diagnóstico →
-Enviar relatório de falhas*. O app monta um relato com versão, modelo do
-aparelho, versão do Android e os últimos eventos da sessão, e abre uma issue no
-GitHub já preenchida — você só confere e envia. Quando não há nenhuma sessão
-registrada, ele avisa antes de abrir a issue; o relatório também pode ser salvo
-em arquivo pelo seletor do sistema (`last_report.txt`).
+**Lê o cartão de memória da câmera ou a nuvem do fabricante?**
+Não. O SeeYoo grava no seu computador.
 
-O que ele registra (diagnóstico v2):
+**O antivírus reclamou.**
+O instalador é novo e não tem assinatura paga, então alguns antivírus desconfiam. Confira o SHA-256. Se preferir, [rode do código](#rodar-do-código).
 
-- conexão, endereço/porta/caminho usados (senha redigida), modo PTZ, quedas e reconexões
-- SDP: trilhas, `rtpmap`, `fmtp`, payload types de vídeo/áudio, codec e se o CSD veio do SDP ou do fluxo
-- origem da decisão do codec (SDP, probe ou palpite), reversões e primeiro pacote/access unit/quadro
-- decoder: mime, codec escolhido, hardware/software, tentativas, erros e watchdog
-- tela ligada/desligada, Doze, otimização de bateria, Wi‑Fi (RSSI/link) e primeiro quadro
-- resultado do SETUP/DESCRIBE e respostas de PTZ/ONVIF por toque (duração, CSeq/HTTP, STOP)
+## O que ele não faz
 
-O que ele **não** registra: senha (nunca entra no log), imagem da câmera ou
-qualquer dado de identidade. O histórico fica em
-`files/diag/last_report.txt`, no armazenamento privado do app, e sobrevive ao
-app ser fechado — é o que garante que o relatório chegue com conteúdo mesmo
-depois de a câmera cair.
+- Não tem versão para celular, Mac ou Linux. Para isso, use o [YooFree](https://github.com/Wennington123/YooFree).
+- Não funciona fora de casa sem VPN.
+- Não fala pela câmera.
+- Não reconhece rostos nem diferencia um pet de outro.
+- Não substitui um sistema de alarme: PC desligado, falta de luz ou de rede param tudo.
+
+## Diagnóstico
+
+O registro de erros fica em `%LOCALAPPDATA%\SeeYoo\seeyoo.log`. Ele não guarda imagens nem senhas, mas pode ter o nome da sua pasta de usuário e o IP da câmera na rede: **leia antes de colar em uma issue**.
+
+Para gravar medições (quadros por segundo, atraso, quedas) a cada 10 segundos:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\SeeYoo\python\python.exe" "$env:LOCALAPPDATA\Programs\SeeYoo\app\main.py" --relatorio medicoes.txt
+```
+
+Se o vídeo falhar na sua placa de vídeo, acrescente `--cpu`.
 
 ## Contribuição
 
-O projeto é GPL-3.0 e aceita contribuição. Antes de abrir PR:
+Ideias, relatos e correções são bem-vindos nas [issues](../../issues). Não aceitamos nada que ponha nuvem, telemetria, anúncios ou rastreamento.
 
-1. Abra uma [issue](../../issues) descrevendo o problema/proposta (bugs de
-   câmera ajudam muito quando vêm com o relatório de diagnóstico).
-2. Rode os testes: `./gradlew testDebugUnitTest` (Android) — o CI roda os mesmos
-   no `build.yml`.
-3. Mantenha o estilo do código em volta e escreva a mensagem de commit em
-   português, no formato `área: descrição` (`rtsp:`, `ui:`, `fix:`, `docs:`).
+### Rodar do código
 
-Não são aceitas contribuições que adicionem nuvem, telemetria, anúncios ou SDK
-de rastreamento — vai contra o propósito do projeto.
+Precisa do Windows de 64 bits e do [Python 3.12](https://www.python.org/downloads/).
 
-### Compilar do código
-
-**Android** (toolchain isolado, não mexe no sistema):
-
-```bash
-bash scripts/setup-toolchain.sh   # JDK 17 + Android SDK
-bash scripts/install-gradle.sh    # Gradle 8.9
-source scripts/env.sh
-./gradlew testDebugUnitTest       # testes unitários (JVM)
-./gradlew assembleDebug           # ou assembleRelease
+```powershell
+git clone https://github.com/WEG0N/SeeYoo.git
+cd SeeYoo
+py -3.12 -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python app\main.py
 ```
 
-O APK oficial (assinado) é gerado pelo GitHub Actions
-(`.github/workflows/build.yml`); o site, por `pages.yml`.
-
-Para assinar localmente, coloque no `local.properties` (fora do git):
-
-```
-YOOFREE_STORE_FILE=/caminho/keystore.jks
-YOOFREE_STORE_PASSWORD=...
-YOOFREE_KEY_ALIAS=yoofree
-YOOFREE_KEY_PASSWORD=...
-```
-
-No CI, os mesmos valores vêm de secrets (`YOOFREE_KEYSTORE_BASE64`,
-`YOOFREE_STORE_PASSWORD`, `YOOFREE_KEY_ALIAS`, `YOOFREE_KEY_PASSWORD`) e o build
-cai para debug se eles não existirem.
-
-**Desktop (Linux, macOS e Windows)** — Python 3.9+:
-
-```bash
-cd desktop
-python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
-python3 main.py --host 192.168.1.2      # rodar do código
-
-bash packaging/build-appimage.sh        # YooFree-<versão>-x86_64.AppImage (Linux)
-bash packaging/build-release.sh         # yoofree-desktop.tar.gz (para o install.sh)
-```
-
-No **macOS** (precisa rodar em macOS — PyInstaller não faz cross-compile; o CI
-usa o runner `macos-14`/`macos-15-intel`):
-
-```bash
-bash packaging/build-macos.sh           # YooFree-<versão>-<arch>.dmg + .zip
-```
-
-No **Windows** o build também roda só no CI (`.github/workflows/desktop-windows.yml`),
-em `windows-latest` (x64) e `windows-11-arm` (ARM64): PyInstaller gera
-`YooFree.exe`, um smoke test (`--selftest`) confere Qt + FFmpeg empacotados, o
-`.zip` portátil é montado e o Inno Setup gera o instalador.
-
-O AppImage é montado no CI com PyInstaller (onedir) + `appimagetool` em
-`ubuntu-22.04` (glibc 2.35) e força o backend PyAV, sem depender do GStreamer do
-sistema. O `.app` do macOS segue o mesmo caminho (PyInstaller onedir +
-`--windowed`), com assinatura **ad-hoc** e DMG montado pelo `hdiutil`.
+O reconhecimento usa um modelo de 41 MB que não cabe no repositório. Baixe [`dfine-small.onnx`](../../releases/download/v1.0.0/dfine-small.onnx) e ponha em `app\seeyoo\assets\modelos\`. Sem ele, o resto funciona.
 
 ### Testes
 
-Há testes unitários de JVM em `app/src/test/`:
+São 264 testes. Nenhum precisa de câmera nem de internet: eles sobem câmeras simuladas em `127.0.0.1`.
 
-- `HevcDepacketizerTest` — remontagem dos NALs HEVC (FU/AP), o que garante que o
-  decoder não receba lixo
-- `CodecProbeTest` — detecção de H.264 vs H.265 pelos primeiros pacotes RTP
-- `AvcDepacketizerTest` — remontagem dos NALs H.264 (FU-A e STAP-A)
-- `SdpParserTest` — `rtpmap`, `sprop-parameter-sets`, codec e payload types do SDP
-- `NetAddressTest` — validação de `IP`, `IP:porta` e URL RTSP completa
-
-```bash
-./gradlew testDebugUnitTest
+```powershell
+$env:QT_QPA_PLATFORM = 'offscreen'
+Get-ChildItem app\tests\test_*.py | ForEach-Object { .venv\Scripts\python $_.FullName }
 ```
 
-O CI roda isso antes de gerar o APK. Não há testes instrumentados no momento.
+### Gerar o instalador
 
-### Publicando uma release
+O instalador leva um Python próprio, na pasta `python`:
 
-Android e desktop versionam separado; cada workflow atualiza seu alias rolling
-(`android-latest` / `desktop-latest`), então os links de download do README e do
-site nunca mudam.
+1. Baixe o [Python 3.12.10 embeddable, 64 bits](https://www.python.org/downloads/release/python-31210/) e extraia em `python\`.
+2. Deixe o `python\python312._pth` assim:
+   ```
+   python312.zip
+   .
+   Lib\site-packages
+   ..\app
+   import site
+   ```
+3. Instale as bibliotecas e monte:
+   ```powershell
+   py -3.12 -m pip install --target python\Lib\site-packages -r requirements.txt
+   python\python.exe instalador\montar.py
+   ```
 
-```bash
-# Android: bump app/build.gradle.kts (versionCode/versionName) + fastlane changelog,
-# depois:
-gh workflow run build.yml -f release_tag=v1.1.0
+O resultado sai em `instalador\saida\SeeYoo-Instalador.exe`. O [`montar.py`](instalador/montar.py) copia só o que o aplicativo usa, seguindo as DLLs que cada peça pede, e compila o instalador com o C# que já vem no Windows.
 
-# Desktop Linux: bump desktop/yoofree/__init__.py antes, tag desktop-v0.3.2
-# (hoje o workflow desktop-linux é manual-only, para focar Android/macOS/Windows)
-gh workflow run desktop-linux.yml -f release_tag=desktop-v0.3.2
+### Publicar uma versão
 
-# Desktop macOS: publica arm64 (.dmg/.zip) e x86_64 na mesma tag
-gh workflow run desktop-macos.yml -f release_tag=desktop-v0.3.2
+1. Mude `__version__` em `app/seeyoo/__init__.py`.
+2. Rode os testes e gere o instalador.
+3. Crie a versão com a tag `v` + número (como `v1.1.0`) e anexe o arquivo com o nome exato **`SeeYoo-Instalador.exe`**.
 
-# Desktop Windows: publica instalador (.exe) e portatil (.zip) x64 e arm64
-gh workflow run desktop-windows.yml -f release_tag=desktop-v0.3.2
-```
-
-O F-Droid pega a versão nova sozinho: o metadata em `fdroiddata` usa
-`AutoUpdateMode: Version` + `UpdateCheckMode: Tags`, então um dia depois da tag
-o bot do F-Droid abre o commit com o `versionCode` novo.
+O aplicativo só oferece versões com esse arquivo e com o SHA-256 informado pelo GitHub. Em um fork, mude também `REPO`, no mesmo arquivo.
 
 ### Estrutura do repositório
 
 ```
-app/          app Android (Kotlin + Compose)
-  .../diag/       log de eventos e montagem do relatório de falhas
-  .../media/      decoder HEVC/H.264, áudio G.711, muxer MP4
-  .../net/        LanScanner, NetAddress, OnvifPtz, UpdateChecker/Scheduler/JobService
-  .../rtsp/       cliente RTSP, SdpParser, depacketizers HEVC/H.264, CodecProbe
-  .../ui/         tema e telas (Compose)
-  src/test/       testes unitários de JVM
-desktop/      app desktop (Python + PySide6)
-  yoofree/        cliente RTSP, depacketizer HEVC, muxer MP4, UI
-  packaging/      install.sh, uninstall.sh, build do AppImage/tar.gz, .dmg/.app e instalador Windows (.iss)
-assets/       ícone (SVG) + QR do Pix
-site/         página oficial (GitHub Pages)
-docs/         pesquisa de protocolo (engenharia reversa dos apps oficiais)
-fastlane/     metadata de loja (changelogs por versão, em en-US e pt-BR)
-scripts/      toolchain Android local
-.github/      workflows (APK assinado, desktop Linux/macOS/Windows e Pages)
+app/
+  main.py             entrada do aplicativo
+  seeyoo/core/        conversa com as câmeras: RTSP, DVRIP (XMEye), ONVIF, senhas
+  seeyoo/media/       vídeo, som, gravação, movimento, reconhecimento, posições
+  seeyoo/ui/          telas (Qt Quick)
+  seeyoo/assets/web/  página do navegador
+  seeyoo/*.py         câmeras, histórico, avisos, trava, atualização
+  tests/              testes com câmeras simuladas
+instalador/           instalador, desinstalador e o script que monta tudo
+docs/                 página do projeto (GitHub Pages)
 ```
 
-### Testes locais (Waydroid)
+O ramo `seeyoo` é o do projeto. O `main` é a cópia do YooFree, sem mudanças.
 
-Ambiente de teste no desktop (sem celular físico), montado em 2026-11:
+## O que mudou em relação ao YooFree
 
-- **Waydroid** (container LXC, Android 13 vanilla, `waydroid init -s VANILLA`),
-  UI via `cage waydroid show-full-ui`. Janela em modo retrato:
-  `waydroid prop set persist.waydroid.width 540` + `height 1200`.
-- **Rede**: o DHCP do Waydroid é bugado ([#2272](https://github.com/waydroid/waydroid/issues/2272),
-  [#2395](https://github.com/waydroid/waydroid/issues/2395)) — o container perde
-  IP/rota a cada boot. O script `/usr/local/bin/waydroid-netfix.sh` aplica
-  IP/rota/DNS estáticos (`waydroid-netfix.sh -t` aplica na hora; sem argumentos
-  roda como daemon re-aplicando a cada boot). Também vale
-  `suspend_action = none` no `/var/lib/waydroid/waydroid.cfg` (o freeze do
-  container derruba a rede e apaga a tela).
-- **Câmera simulada**: `mediamtx` + `ffmpeg` servem um stream sintético que o
-  app enxerga como câmera (usar sempre conteúdo simulado, nunca vídeo real):
+O SeeYoo partiu da versão 0.3.2 do YooFree para computador. De lá vieram a conversa com as câmeras (RTSP, H.264/H.265, DVRIP e ONVIF) e as descobertas sobre o protocolo delas, que são a base de tudo.
 
-  ```bash
-  printf 'paths:\n  onvif1:\n' > mm.yml   # config mínima do mediamtx
-  mediamtx mm.yml            # porta 8554
-  ffmpeg -re -stream_loop -1 -f lavfi -i "testsrc2=size=640x360:rate=25" \
-    -c:v libx264 -profile:v baseline -tune zerolatency -g 25 \
-    -vf "drawtext=text='DEMO':fontsize=60:fontcolor=white:x=(w-tw)/2:y=h/2-th/2" \
-    -an -f rtsp rtsp://127.0.0.1:8554/onvif1
-  ```
+São novos: a interface em Qt Quick, o vídeo pela placa de vídeo, o som, a gravação contínua com linha do tempo, os avisos e o reconhecimento, as posições, a página do navegador, a trava, a atualização e o instalador. A lista completa está em [NOTICE.md](NOTICE.md).
 
-  No app: digitar `192.168.240.1:8554` no campo IP (o app monta
-  `rtsp://<ip>:<porta>/onvif1`; sem DNS no container, sempre por IP).
-- **Limitações**: DNS dentro do Android 13 não funciona (resolver via binder não
-  aceita config manual; ndc não existe mais) — tudo por IP. `screencap` sai do
-  container via `base64` (`waydroid shell -- base64 /sdcard/... | base64 -d`).
-- **Screenshots de loja**: skill `app-store-screenshots` (ParthJadhav, 8k★) já
-  clonada em `~/.commandcode/skills/` — scaffalda editor Next.js, gera decks
-  Android (1080×1920) e feature graphic (1024×500). Pendente: rodar o scaffold,
-  capturar telas do app no Waydroid, exportar e atualizar
-  `site/assets/shots/promo-*.png` + `fastlane/.../phoneScreenshots/`.
-
-## TODO
-
-1. ✅ **Windows 0.3.2** — instalador (`.exe`/Inno Setup) + portátil (`.zip`), x64
-   e ARM64 (Snapdragon, Galaxy Book Go, Surface ARM), publicados no GitHub
-   Actions (`desktop-windows.yml`) com smoke test de Qt + FFmpeg.
-2. 🧪 **Versão iOS (beta de testes)** — app nativo em Swift/SwiftUI (cliente RTSP
-   próprio, decoder por `VideoToolbox`/`AVSampleBufferDisplayLayer`, áudio G.711,
-   PTZ RTSP/ONVIF, zoom, rotação, gravação MP4 e diagnóstico). O CI
-   (`ios.yml`) publica o IPA **unsigned**; falta validar em iPhone real e
-   aparelhos variados. Instale com SideStore, Feather ou Impactor, ou rode no
-   LiveContainer — veja [ios/README.md](ios/README.md).
-3. 🔜 **Multi‑câmera e gravação em segundo plano** — engine de sessões no escopo
-   da Application, grade 1/2/4 câmeras e foreground service para gravar com a
-   tela desligada (1.2.0).
-4. ✅ **Feito na 1.1.0** — validação de IP/URL RTSP (incluindo
-   `rtsp://usuário:senha@host:porta/caminho`), gravação a partir do primeiro IDR,
-   codec pelo SDP/rtpmap + reversão de palpite, diagnóstico v2 (tela/Doze/Wi‑Fi,
-   primeiro access unit/quadro, exportar relatório), instrumentação de PTZ/zoom,
-   PTZ ONVIF com fallback RTSP, presets e scanner O‑KAM/VeePai/QC12
-   (554/10554/10555, `av0_0`/`av0_1`), dica de otimização de bateria, Configurações
-   em tela cheia e aviso de release opt-in via JobScheduler.
-5. 🔜 **Fora do Wi‑Fi e cartão SD** — acesso remoto via VPN/túnel, playback do
-   cartão SD por DVRIP/XMEye e eventos ONVIF.
-
-## No futuro (implementações e sugestões)
-
-Ideias que estão no radar, em ordem de prioridade — sugestões novas são bem-vindas
-nas [issues](../../issues):
-
-- 🏃 **Eventos de movimento via RTSP/ONVIF**: receber os eventos de movimento que
-  a própria câmera reporta (no firmware testado o serviço de Events da ONVIF é
-  anunciado mas não responde; precisa de captura em hardware pra confirmar)
-- 🕹️ **PTZ à prova de câmera**: mover o controle PTZ do canal RTSP para o
-  protocolo nativo das câmeras dessa linha (DVRIP/XMeye, porta 34567 — o mesmo
-  caminho que os apps oficiais usam), com fallback pro meio atual. Já temos o
-  estudo pronto em [docs/research/RESEARCH-PTZ.md](docs/research/RESEARCH-PTZ.md)
-- 🌐 **Acessar fora do Wi‑Fi local**: **estudo concluído** — por enquanto a rota
-  confiável é VPN (veja [docs/research/RESEARCH-REMOTE-ACCESS.md](docs/research/RESEARCH-REMOTE-ACCESS.md);
-  P2P do fabricante é token-gated e não dá pra reimplementar). Túnel embutido no
-  app é a evolução possível a médio prazo
-- 🎛️ **Direções PTZ normalizadas**: inverter esquerda/direita e cima/baixo
-  automaticamente quando a câmera está montada de cabeça pra baixo (como o app
-  oficial faz)
-- ⏯️ **Gravações do cartão SD pela rede local**: ler os clipes gravados no
-  cartão da câmera pelo protocolo nativo (DVRIP/XMeye, porta 34567 — a mesma
-  sessão do estudo de PTZ). A nuvem do fabricante fica de fora por princípio
-- 📷 **Suporte a mais câmeras**: iCSee/XMEye (afinal, é o mesmo protocolo nativo),
-  Novus/Dahua/Intelbras (SDK dahua) e afins — o RTSP de vídeo já é o mesmo caminho
-- 🔢 **Múltiplas câmeras** no mesmo app, com lista/grid
-- 🗑️ (provavelmente **não** vai): câmeras Tuya — o PTZ delas só funciona pela
-  nuvem da Tuya, que é oposta ao jeito "sem nuvem" do YooFree
-
-## Apoiar o projeto
-
-O YooFree é 100% gratuito, sem anúncio e open source. Se ele te economizou um
-app antigo cheio de ad (ou umas semanas de dor de cabeça), tomo um café: ☕
-
-### Pix
-
-<p align="center">
-  <img src="assets/pix-qrcode.png" width="220" alt="QR Code Pix">
-</p>
-
-- **Chave Pix (aleatória):** `8eb4ec02-4a67-42b1-b3dc-6243efcd426a`
-- **Valor:** o que você escolher (QR também aceita valor livre no app do banco)
-- Ou copie o código Pix:
-
-```
-00020126360014br.gov.bcb.pix01228eb4ec02-4a67-42b1-b3dc-6243efcd426a5204000053039865802BR5922YooFree62070503***6304
-```
-
-### Ko-fi
-
-Pelo Ko-fi dá pra apoiar com cartão ou PayPal, com valor livre:
-**https://ko-fi.com/wenningtondaquino**
+Uma das correções, para câmeras que juntam SPS, PPS e IDR no mesmo pacote e ficavam com a tela preta, foi relatada ao projeto original na [issue 63](https://github.com/Wennington123/YooFree/issues/63).
 
 ## Segurança
 
-- O app é **somente leitura** sobre a câmera (vídeo + PTZ). Não altera firmware.
-- A câmera é acessada apenas na **rede local**.
-- **Android:** o app só acessa `api.github.com` no botão *Configurações → Verificar atualização* ou, se você **ligar** o aviso de release (desligado por padrão), numa verificação diária via JobScheduler. Nenhum dado é enviado além do endereço IP da conexão; o aviso só abre o APK no navegador (mesma assinatura; o F-Droid pode demorar). O relatório de diagnóstico é local e só sai quando você toca em enviar/salvar.
-- **Desktop:** o aviso de atualização consulta `api.github.com` no máximo 1×/24 h (pode ser desligado no menu do rodapé) e avisa quando há versão nova. No **macOS** (app instalado, pasta gravável), clicar no aviso e confirmar baixa o `.zip` da release, confere tamanho e SHA-256 (o `digest` que o GitHub publica para o arquivo) e a assinatura do app, e troca o `.app` quando você confirmar o reinício. O hash vem do mesmo GitHub que serve o arquivo: pega corrupção no caminho, não uma release comprometida. Nas demais plataformas o clique só abre a página da release.
-- Recomendado: bloqueie o acesso da câmera à internet no roteador — ela tenta
-  falar com servidores na nuvem que não são necessários pra nada aqui.
-- Use apenas em câmeras **suas**.
+- Fala só com as câmeras que você cadastrou, dentro da sua rede. A única consulta externa é a de versão nova, ao GitHub.
+- As senhas ficam no Gerenciador de Credenciais do Windows e não vão no backup.
+- A página do navegador vem desligada, exige senha, recusa endereços de fora da rede de casa e faz esperar depois de senhas erradas.
+- Instala só para o seu usuário e nunca pede administrador.
+- A atualização confere tamanho e SHA-256. Isso protege contra arquivo estragado ou trocado no caminho, não contra a conta do GitHub ser invadida.
 
-**Verificação do APK:** a última versão checada publicamente no VirusTotal foi a
-1.0.16 — **0 de 67** mecanismos, SHA-256:
-`dc0d863e2f88fdf7470e6d956356f8de00d6a6839c5d248689a212a05391a54b`. A **1.1.0**
-sai do mesmo workflow, a partir deste repositório — SHA-256:
-`807d4eeeb253d40a47ab8f9e1d3c5c9641fea487c81e714877207824069a22ed`.
-Confira o arquivo baixado com `sha256sum YooFree.apk`.
+Achou uma falha de segurança? Abra uma issue dizendo só que achou, sem os detalhes, para combinarmos um jeito reservado de receber.
 
-<a href="https://www.virustotal.com/gui/file/dc0d863e2f88fdf7470e6d956356f8de00d6a6839c5d248689a212a05391a54b"><img src="assets/virustotal-1.0.16.jpg" width="320" alt="VirusTotal: 0 de 67 detecções"></a>
+## Licença e créditos
 
-[Ver o relatório completo no VirusTotal](https://www.virustotal.com/gui/file/dc0d863e2f88fdf7470e6d956356f8de00d6a6839c5d248689a212a05391a54b)
+[GPL-3.0-or-later](LICENSE.txt). Pode usar, estudar, mudar e distribuir, mantendo a mesma licença e o código aberto. Sem garantia.
 
-## Licença
+- **[YooFree](https://github.com/Wennington123/YooFree)**, de Wennington123 e colaboradores: o projeto original
+- [python-dvr](https://github.com/OpenIPC/python-dvr) (MIT): protocolo das câmeras XMEye
+- [D-FINE](https://github.com/Peterande/D-FINE) (Apache 2.0): modelo de reconhecimento
+- [Qt / PySide6](https://www.qt.io/), [FFmpeg](https://ffmpeg.org/) via [PyAV](https://github.com/PyAV-Org/PyAV), [ONNX Runtime](https://onnxruntime.ai/), [NumPy](https://numpy.org/) e [keyring](https://github.com/jaraco/keyring)
 
-**GPL-3.0-or-later** — veja [LICENSE](LICENSE). Livre pra usar, estudar e
-modificar; derivados continuam abertos.
-
-Documentos oficiais no site:
-
-- Licença: https://yoofree.qd.je/licenca.html
-- Política de privacidade: https://yoofree.qd.je/privacidade.html
+Yoosee, Gwell, iCSee, XMEye e Windows são marcas dos seus donos, citadas só para dizer com o que o programa funciona.
 
 ## Contato
 
-- E-mail: **wenningtondiasx25@gmail.com**
-- Bugs e sugestões: [issues](../../issues)
+Dúvidas, ideias e problemas: abra uma [issue](../../issues).

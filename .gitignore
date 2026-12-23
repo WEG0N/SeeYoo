@@ -1,26 +1,7 @@
-.gradle/
-build/
-.kotlin/
-.idea/
-*.iml
-local.properties
-.toolchain/
-captures/
-# Skills do Android CLI instaladas localmente (android skills add .agents/...)
-.agents/
-*.apk
-*.aab
-*.keystore
-*.jks
-*.tar.gz
-dist/
 __pycache__/
 *.pyc
-desktop/YooFree.spec
-# iOS: o .xcodeproj e gerado pelo XcodeGen (veja ios/README.md)
-ios/*.xcodeproj/
-ios/build/
-ios/DerivedData/
-*.ipa
-*.xcuserstate
-xcuserdata/
+.venv/
+/python/
+/instalador/saida/
+# 41 MB: vem do anexo da versao (veja o README)
+/app/seeyoo/assets/modelos/*.onnx
