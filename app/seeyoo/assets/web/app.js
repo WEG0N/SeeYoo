@@ -91,7 +91,7 @@ async function refresh() {
     if (cameras.length === 1 && reached) watch(cameras[0]);
     else { paintTiles(); show("list"); }
   }
-  if (!document.hidden) timer = setTimeout(refresh, open && (open.pilot || performance.now() < screen_.until) ? 600 : 2500);
+  if (!document.hidden) timer = setTimeout(refresh, open && open.pilot ? 600 : 2500);
 }
 
 const look = status => status === "live" ? "live" : status === "error" ? "bad" : status === "private" ? "none" : "";
@@ -147,9 +147,6 @@ function update(camera) {
   const was = open;
   open = camera;
   cameras = cameras.map(c => c.id === camera.id ? camera : c);
-  if (camera.pilot) screen_.turning();
-  screen_.steady = !!held || !!camera.pilot;
-  if (was.pilot === "aiming" && camera.pilot !== "aiming") screen_.arrive();
   if (camera.note && heard !== null && camera.note[0] > heard) tell(camera.note[1].replace("em Vídeos", "no computador, em Vídeos"));
   heard = camera.note ? camera.note[0] : heard;
   paintBar();
@@ -360,18 +357,14 @@ function press(way) {
   release();
   held = way;
   document.querySelector(`[data-way=${way}]`)?.classList.add("held");
-  screen_.steady = true;
-  screen_.turning();
   send("mover", { way });
-  beat = setInterval(() => { screen_.turning(); if (waiting < 2) send("mover", { way, again: true }); }, 600);
+  beat = setInterval(() => { if (waiting < 2) send("mover", { way, again: true }); }, 600);
 }
 function release() {
   if (!held) return;
   document.querySelector(`[data-way=${held}]`)?.classList.remove("held");
   held = "";
   clearInterval(beat);
-  screen_.steady = false;
-  screen_.turning();
   if (open) send("soltar");
 }
 for (const button of document.querySelectorAll("[data-way]")) {
@@ -392,17 +385,7 @@ addEventListener("keyup", event => { if (KEYS[event.key]) release(); });
 addEventListener("blur", release);
 
 screen_.onZoom = () => { $("scale").textContent = screen_.zoom.toFixed(1).replace(".0", "").replace(".", ",") + "×"; };
-screen_.canAim = () => !!open && open.control && open.canAim && open.status === "live";
-screen_.onAim = async (x, y) => {
-  screen_.turning();
-  if (!await send("apontar", { x, y })) return screen_.arrive();
-  clearTimeout(timer);
-  timer = setTimeout(refresh, 500);
-  // o piloto nem começou: a imagem volta ao lugar
-  setTimeout(() => { if (!open || open.pilot !== "aiming") screen_.arrive(); }, 2500);
-};
-
-const GOING = { going: "Indo para ", searching: "Procurando ", aiming: "Virando a câmera", following: "Seguindo quem apareceu", returning: "Voltando para onde estava" };
+const GOING = { going: "Indo para ", searching: "Procurando ", following: "Seguindo quem apareceu", returning: "Voltando para onde estava" };
 
 function paintControls() {
   const c = open, on = !!(c && c.control);
@@ -447,7 +430,7 @@ function paintChips() {
     more.textContent = "⋯";
     more.setAttribute("aria-label", `Mudar ${place.name}`);
     more.onclick = () => askPlace(place);
-    chip(place.name, () => { screen_.turning(); send("ir", { position: place.id }).then(refresh); }, place.id === open.position ? "here" : "").append(more);
+    chip(place.name, () => send("ir", { position: place.id }).then(refresh), place.id === open.position ? "here" : "").append(more);
   }
   if (open.positions.length < 8) chip("Guardar esta", () => askPlace(null), "add");
 }

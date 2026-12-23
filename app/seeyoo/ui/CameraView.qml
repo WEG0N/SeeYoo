@@ -61,11 +61,7 @@ FocusScope {
     }
 
     focus: true
-    Component.onCompleted: {
-        root.camera.setSink(output.videoSink)
-        root.camera.setBehind(behind.videoSink)
-        root.forceActiveFocus()
-    }
+    Component.onCompleted: { root.camera.setSink(output.videoSink); root.forceActiveFocus() }
     // perder o foco com a seta apertada esconderia o "soltar": para a camera
     onWindowActiveChanged: if (!windowActive) camera.stopMove()
     onActiveFocusChanged: if (!activeFocus) camera.stopMove()
@@ -80,7 +76,7 @@ FocusScope {
     Keys.onReleased: event => {
         if (!arrows[event.key]) return
         event.accepted = true
-        if (!event.isAutoRepeat) root.camera.releaseMove()
+        if (!event.isAutoRepeat) root.camera.stopMove()
     }
 
     Shortcut { sequence: "F"; onActivated: root.toggleFull() }
@@ -127,83 +123,6 @@ FocusScope {
             }
         }
         TapHandler { onDoubleTapped: root.toggleFull() }
-        // a camera anda aos saltos: cada um vira um deslize ate o proximo
-        QtObject {
-            id: slide
-            property real x: 0
-            property real y: 0
-            property real jumpX: 0
-            property real jumpY: 0
-            property bool aiming: false  // a imagem foi arrastada: espera a camera chegar
-            function rest(time, easing) {
-                back.stop()
-                back.time = time
-                back.easing = easing
-                back.start()
-            }
-            function hold(dx, dy) {
-                back.stop()
-                x = dx
-                y = dy
-            }
-        }
-        ParallelAnimation {
-            id: back
-            property int time: 700
-            property int easing: Easing.Linear
-            NumberAnimation { target: slide; property: "x"; to: 0; duration: back.time; easing.type: back.easing }
-            NumberAnimation { target: slide; property: "y"; to: 0; duration: back.time; easing.type: back.easing }
-        }
-        Connections {
-            target: root.camera
-            function onSlid(dx, dy, more) {
-                slide.jumpX = dx * output.contentRect.width
-                slide.jumpY = dy * output.contentRect.height
-                slide.hold(slide.x + slide.jumpX, slide.y + slide.jumpY)
-                if (!slide.aiming && !drag.active)
-                    slide.rest(760, more ? Easing.Linear : Easing.OutQuad)
-            }
-            function onPilotChanged() {
-                if (slide.aiming && root.camera.pilotState !== "aiming" && !drag.active) {
-                    slide.aiming = false
-                    slide.rest(300, Easing.OutCubic)
-                }
-            }
-        }
-        DragHandler {
-            id: drag
-            property point from
-            target: null
-            enabled: root.zoom === 1 && root.camera.canAim && root.live
-            onActiveChanged: {
-                root.wake()
-                if (active) {
-                    from = Qt.point(slide.x, slide.y)
-                    slide.aiming = true
-                    return
-                }
-                const box = output.contentRect
-                const dx = -slide.x / box.width, dy = -slide.y / box.height
-                if (box.width > 0 && Math.max(Math.abs(dx), Math.abs(dy)) > 0.02) root.camera.aim(dx, dy)
-                else { slide.aiming = false; slide.rest(200, Easing.OutCubic) }
-                giveUp.restart()
-            }
-            onActiveTranslationChanged: {
-                if (!active) return
-                const box = output.contentRect, most = 0.6
-                slide.hold(Math.max(-most * box.width, Math.min(most * box.width, from.x + activeTranslation.x)),
-                           Math.max(-most * box.height, Math.min(most * box.height, from.y + activeTranslation.y)))
-            }
-        }
-        // o piloto nem comecou (sem imagem, sem motor): a imagem volta ao lugar
-        Timer {
-            id: giveUp
-            interval: 1500
-            onTriggered: if (slide.aiming && !drag.active && root.camera.pilotState !== "aiming") {
-                slide.aiming = false
-                slide.rest(300, Easing.OutCubic)
-            }
-        }
         ZoomArea {
             id: stage
             anchors.fill: parent
@@ -211,17 +130,8 @@ FocusScope {
             enhance: root.camera.enhance
             onUsed: root.wake()
             VideoOutput {
-                // o quadro de antes do salto cobre a beirada que o deslize deixa vazia
-                id: behind
-                width: parent.width; height: parent.height
-                x: slide.x - slide.jumpX; y: slide.y - slide.jumpY
-                orientation: root.camera.rotation
-                visible: root.live && (slide.x !== 0 || slide.y !== 0) && !slide.aiming
-            }
-            VideoOutput {
                 id: output
-                width: parent.width; height: parent.height
-                x: slide.x; y: slide.y
+                anchors.fill: parent
                 orientation: root.camera.rotation
                 opacity: root.live ? 1 : 0.35
                 Behavior on opacity { NumberAnimation { duration: 200 } }
@@ -317,7 +227,7 @@ FocusScope {
         visible: root.camera.canMove && root.live
         opacity: root.showControls ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.fade } }
-        onUsed: { root.wake(); root.backend.tellDrag() }
+        onUsed: root.wake()
         onOpenPositions: root.openPositions()
     }
     PositionsPanel {
@@ -348,7 +258,7 @@ FocusScope {
                 color: Theme.videoText
                 font.pixelSize: 14
                 Accessible.role: Accessible.AlertMessage
-                text: ({ going: "Indo para " + root.camera.pilotGoal, searching: "Procurando " + root.camera.pilotGoal, aiming: "Virando a câmera",
+                text: ({ going: "Indo para " + root.camera.pilotGoal, searching: "Procurando " + root.camera.pilotGoal,
                          following: "Seguindo quem apareceu", returning: "Voltando para onde estava" })[root.camera.pilotState] ?? ""
             }
             ActionButton {

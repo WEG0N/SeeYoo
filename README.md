@@ -100,8 +100,7 @@ As telas são do aplicativo de verdade. As cenas são desenhos animados feitos p
 
 **Mover**
 
-- 🕹️ Setas na tela e no teclado; segurar move sem parar, e a imagem desliza entre um passo e outro
-- 👆 Arrastar a imagem para apontar a câmera (Yoosee)
+- 🕹️ Setas na tela e no teclado; segurar move sem parar
 - 📌 Posições guardadas: um clique leva a câmera de volta
 - 🎯 Girar sozinha para seguir pessoa ou animal
 
@@ -239,8 +238,6 @@ O SeeYoo precisa estar aberto para gravar e avisar. Ao fechar a janela com algo 
 
 ### Posições e seguir
 
-Com o zoom em 1x, arraste a imagem ao vivo: a câmera gira até onde você soltou. Pela rede local, uma Yoosee aceita um passo a cada 0,7 segundo; o SeeYoo suaviza o que aparece na tela, mas não gira mais rápido que isso.
-
 Só em câmeras Yoosee, que não informam para onde estão apontadas. O SeeYoo guarda uma imagem de cada posição e acha o caminho de volta comparando com a imagem ao vivo.
 
 Seguir gira a câmera devagar: acompanha quem fica no lugar, não quem só passa. Sem ver ninguém por 30 segundos, ela volta.
@@ -336,7 +333,7 @@ O reconhecimento usa um modelo de 41 MB que não cabe no repositório. Baixe [`d
 
 ### Testes
 
-São 279 testes. Nenhum precisa de câmera nem de internet: eles sobem câmeras simuladas em `127.0.0.1`.
+São 271 testes. Nenhum precisa de câmera nem de internet: eles sobem câmeras simuladas em `127.0.0.1`.
 
 ```powershell
 $env:QT_QPA_PLATFORM = 'offscreen'

@@ -1045,11 +1045,6 @@ class Backend(QObject):
             self._access.lock()
         self._update_sound()
 
-    @Slot()
-    def tellDrag(self):
-        if self.firstTime("told_drag"):
-            self._set_notice("Dica: arraste a imagem para apontar a câmera para outro lado")
-
     def firstTime(self, what):
         """True so na primeira vez que perguntarem por isto."""
         first = not self._store.prefs.get(what)

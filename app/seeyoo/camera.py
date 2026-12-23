@@ -18,10 +18,7 @@ from .media.audio import AudioPlayer, RateDetector, decode_g711
 from .media.video import VideoDecoder
 
 NO_IMAGE_SECS = 8
-MOVE_REPEAT_SECS = 0.4  # so sem ONVIF; com ele, o proximo sai assim que a camera responde
-MOST_TAPS = 3  # toques rapidos guardados enquanto a camera responde
-SLACK_STEPS = 5  # ao inverter, os primeiros passos do motor nao mexem a imagem
-TURNING_SECS = 2.5  # depois do ultimo comando, a imagem ainda pode andar
+MOVE_REPEAT_SECS = 0.4
 PILOT_STEP_SECS = 0.7  # sem ONVIF a resposta e na hora: espera o motor
 MOVE_MAX_SECS = 30  # se o "soltar" se perder, a camera para sozinha
 
@@ -32,19 +29,6 @@ CONNECTING, LIVE, NO_IMAGE, OFFLINE, ERROR, PRIVATE = (
 _MIRROR_X = {"LEFT": "RIGHT", "RIGHT": "LEFT"}
 _MIRROR_Y = {"UP": "DOWN", "DOWN": "UP"}
 _MOVES = ("LEFT", "RIGHT", "UP", "DOWN", "ZOOM_IN", "ZOOM_OUT")
-
-
-def turn_vector(dx, dy, angle):
-    """Deslocamento da imagem da camera -> da imagem girada na tela (como scene.turn_box)."""
-    for _ in range(angle // 90 % 4):
-        dx, dy = -dy, dx
-    return dx, dy
-
-
-def luma_of(frame):
-    plane = frame.planes[0]
-    return np.frombuffer(plane, np.uint8)[:plane.line_size * frame.height].reshape(
-        frame.height, plane.line_size)[:, :frame.width]
 
 
 class ParameterSets:
@@ -82,8 +66,6 @@ class Camera(QObject):
     rotationChanged = Signal()
     brightenChanged = Signal()
     enhanceChanged = Signal()
-    # a camera deu um salto (dx, dy); True = ainda vem mais: a tela o transforma num deslize
-    slid = Signal(float, float, bool)
     nameChanged = Signal()
     ownZoomChanged = Signal()
     recordingChanged = Signal()
@@ -125,7 +107,6 @@ class Camera(QObject):
         self.invert = (False, False)  # (horizontal, vertical)
         self._own_zoom = False
         self._sinks = []  # telas que mostram esta camera agora
-        self._behind = []  # telas que mostram o quadro de antes do salto
         self._brighten = 0
         self._enhance = True
         self._client = None
@@ -148,10 +129,6 @@ class Camera(QObject):
         self._gen = 0
         self._latest = None
         self._latest_lock = threading.Lock()
-        self._turning_until = 0.0
-        self._glance = None      # ultimo quadro visto durante o giro (thread do video)
-        self._drift = (0.0, 0.0)  # quanto a camera ja andou, somado
-        self._drift_shown = (0.0, 0.0)
         self._last_frame = None
         self._status, self._detail = CONNECTING, ""
         self._muted = True
@@ -182,12 +159,9 @@ class Camera(QObject):
         self._wanted = None  # (evento, lista) de quem espera o proximo quadro
         self._pilot = pilot.Pilot(self._pilot_drive, self._pilot_look, self._pilot_hold,
                                   self._piloted.emit)
-        self._moving = self._last_move = None
+        self._moving = None
         self._move_start = self._move_sent = 0.0
-        self._last_way = {}      # eixo -> ultima direcao pedida
-        self._owed = 0           # passos que um toque ainda pode dar ate a imagem andar
-        self._drift_before = None  # nao None = ja soltaram o botao
-        self._move_timer = QTimer(self, interval=20)
+        self._move_timer = QTimer(self, interval=50)
         self._move_timer.timeout.connect(self._repeat_move)
 
     # ------------------------------------------------------------- controle
@@ -200,11 +174,6 @@ class Camera(QObject):
         self._sinks = [s for s in self._sinks if shiboken6.isValid(s) and s is not sink] + [sink]
         if self._last_frame is not None:
             sink.setVideoFrame(self._last_frame)  # troca de tela sem piscar preto
-
-    @Slot(QVideoSink)
-    def setBehind(self, sink):
-        if sink is not None:
-            self._behind = [s for s in self._behind if shiboken6.isValid(s) and s is not sink] + [sink]
 
     def _paint(self, frame):
         for sink in self._sinks:
@@ -262,7 +231,10 @@ class Camera(QObject):
                 wanted[1].append(frame)
                 wanted[0].set()
             if watchers:
-                image = luma_of(frame)
+                luma = frame.planes[0]
+                step = luma.line_size
+                image = np.frombuffer(luma, np.uint8)[:step * frame.height].reshape(
+                    frame.height, step)[:, :frame.width]
                 for watcher in watchers:
                     if watcher is self._pilot:
                         watcher.see(image, now)
@@ -271,8 +243,7 @@ class Camera(QObject):
                 if eye in watchers and self._rules is not None:
                     seen.offer(frame, now, eye.mask)
 
-        decoder = VideoDecoder(lambda f: self._on_decoded(gen, f), self._use_gpu, on_picture,
-                               self._follow_turn)
+        decoder = VideoDecoder(lambda f: self._on_decoded(gen, f), self._use_gpu, on_picture)
 
         def on_au(nals, pts):
             codec = client.codec
@@ -385,16 +356,7 @@ class Camera(QObject):
             command = _MIRROR_Y.get(command, command)
         if not command.startswith("ZOOM"):
             self._pilot.moved(time.monotonic())
-        if self._onvif is not None and command != self._last_move:
-            self._onvif.clear()
-        axis = "x" if command in _MIRROR_X else "y"
-        # sentido anterior desconhecido (acabou de abrir) tambem pode ter folga
-        turned = not command.startswith("ZOOM") and self._last_way.get(axis) != command
-        self._last_way[axis] = command
-        self._owed = SLACK_STEPS if turned else 0
-        self._drift_before = None
-        self._press_drift = self._drift
-        self._moving = self._last_move = command
+        self._moving = command
         self._move_start = self._move_sent = time.monotonic()
         self._send_move(command)
         self._move_timer.start()
@@ -402,34 +364,19 @@ class Camera(QObject):
     @Slot()
     def stopMove(self):
         self._move_timer.stop()
-        self._drift_before = None
         if self._moving is not None:
             zoom = self._moving.startswith("ZOOM")
             self._moving = None
             self._send_move("ZOOM_STOP" if zoom else "STOP")
 
-    @Slot()
-    def releaseMove(self):
-        """Soltaram o botao. Um toque que caiu na folga do motor ganha mais uns passos."""
-        onvif = self._onvif
-        if (self._moving is None or self._owed <= 0 or onvif is None or not onvif.available
-                or onvif.stops or self._drift != self._press_drift):
-            self.stopMove()
-        else:
-            self._drift_before = self._press_drift
-
     def _repeat_move(self):
         now = time.monotonic()
-        released = self._drift_before is not None and (
-            self._owed <= 1 or self._drift != self._drift_before)
-        if self._moving is None or released or now - self._move_start > MOVE_MAX_SECS:
+        if self._moving is None or now - self._move_start > MOVE_MAX_SECS:
             self.stopMove()
-        elif not self._onvif.busy if self._onvif and self._onvif.available else \
-                now - self._move_sent >= MOVE_REPEAT_SECS:
+        elif now - self._move_sent >= MOVE_REPEAT_SECS and not (self._onvif and self._onvif.busy):
             # a camera leva ate 0,7 s por comando: enfileirar faria ela seguir
             # andando depois de soltar
             self._move_sent = now
-            self._owed -= 1
             self._send_move(self._moving)
 
     def _send_move(self, command):
@@ -445,8 +392,7 @@ class Camera(QObject):
             onvif.available = False
             client.send_ptz(command)
 
-        if command not in _MOVES or onvif.busy < MOST_TAPS:
-            onvif.send(command, on_fail=fallback)
+        onvif.send(command, on_fail=fallback)
 
     def _on_motorless(self, gen):
         if gen == self._gen and self._motor:
@@ -458,7 +404,6 @@ class Camera(QObject):
 
     def _ignore_turning(self):
         """A imagem toda anda: nao e nada na sala."""
-        self._turning_until = time.monotonic() + TURNING_SECS
         for watcher in (self._eye, self._guard):
             if watcher is not None:
                 watcher.pause(time.monotonic())
@@ -556,18 +501,6 @@ class Camera(QObject):
         self.stopMove()
         self._pilot.go(position_id, position["name"],
                        map(place.Picture.unpack, position["pictures"]))
-
-    @Slot(float, float)
-    def aim(self, dx, dy):
-        """Arrastaram a imagem: vira a camera ate ela mostrar o que esta (dx, dy) ao lado."""
-        if not self.canAim or self._status != LIVE:
-            return
-        self.stopMove()
-        if self._onvif is not None:
-            self._onvif.clear()
-        dx, dy = turn_vector(max(-0.6, min(0.6, dx)), max(-0.6, min(0.6, dy)),
-                             (360 - self._rotation) % 360)
-        self._pilot.aim(dx, dy)
 
     @Slot()
     def stopPilot(self):
@@ -714,40 +647,21 @@ class Camera(QObject):
 
     # ---------------------------------------------------- eventos das threads
 
-    def _follow_turn(self, frame):
-        """Thread do video, enquanto gira: quanto a camera andou desde o quadro anterior."""
-        if time.monotonic() > self._turning_until:
-            self._glance = None
-            return
-        before, self._glance = self._glance, place.Glance(luma_of(frame))
-        moved = place.slip(before, self._glance) if before is not None else None
-        if moved is not None:
-            self._drift = (self._drift[0] + moved[0], self._drift[1] + moved[1])
-
     def _on_decoded(self, gen, frame):
         """Thread do video: guarda so o quadro mais novo."""
         with self._latest_lock:
             if gen != self._gen:
                 return
             waiting = self._latest is not None
-            self._latest = (frame, self._drift)
+            self._latest = frame
         if not waiting:
             self._frame_ready.emit()
 
     def _show_frame(self):
         with self._latest_lock:
-            latest, self._latest = self._latest, None
-        if latest is None:
+            frame, self._latest = self._latest, None
+        if frame is None:
             return
-        frame, drift = latest
-        if drift != self._drift_shown:
-            dx, dy = drift[0] - self._drift_shown[0], drift[1] - self._drift_shown[1]
-            self._drift_shown = drift
-            self._behind = [s for s in self._behind if shiboken6.isValid(s)]
-            for sink in self._behind:
-                sink.setVideoFrame(self._last_frame or QVideoFrame())
-            self.slid.emit(*turn_vector(dx, dy, self._rotation),
-                           self._moving is not None or self._pilot_state != "")
         self._last_frame = frame
         self._paint(frame)
         self.shown += 1

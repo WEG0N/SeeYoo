@@ -5,7 +5,6 @@ nas listas `COMMANDS` e `VIEWS`: cadastro, senhas e ajustes ficam de fora.
 """
 
 import datetime as dt
-import math
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QTimer
@@ -22,12 +21,6 @@ MOVES = ("LEFT", "RIGHT", "UP", "DOWN", "ZOOM_IN", "ZOOM_OUT")
 
 class Refused(Exception):
     """O pedido nao pode ser atendido; o texto vai para a pagina."""
-
-
-def _number(value, least, most):
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-        raise Refused("Pedido inválido")
-    return max(least, min(most, value))
 
 
 def _one_of(value, options):
@@ -98,15 +91,7 @@ class Remote(QObject):
         if self._holding is cam:
             self._timer.stop()
             self._holding = None
-            cam.releaseMove()
-
-    def _aim(self, cam, data):
-        if not cam.canAim:
-            raise Refused("Esta câmera não se move assim")
-        if cam.status != LIVE:
-            raise Refused("Espere a imagem aparecer")
-        self._let_go()
-        cam.aim(_number(data.get("x"), -1, 1), _number(data.get("y"), -1, 1))
+            cam.stopMove()
 
     def _halt(self, cam, data):
         self._let_go()
@@ -206,7 +191,7 @@ class Remote(QObject):
 
 
 COMMANDS = {
-    "mover": Remote._move, "soltar": Remote._release, "apontar": Remote._aim, "parar": Remote._halt,
+    "mover": Remote._move, "soltar": Remote._release, "parar": Remote._halt,
     "ir": Remote._go, "guardar": Remote._keep_position, "nomear": Remote._name_position,
     "apagar": Remote._drop_position, "gravar": Remote._record, "gravacao": Remote._record_mode,
     "clarear": Remote._brighten, "realce": Remote._enhance, "girar": Remote._turn,

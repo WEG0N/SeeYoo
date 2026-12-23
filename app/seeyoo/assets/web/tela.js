@@ -1,4 +1,4 @@
-// Desenha o vídeo: zoom, giro, realce e o deslize que esconde os saltos da câmera.
+// Desenha o vídeo: zoom, giro e realce.
 // Sem WebGL, o <video> aparece como veio e o resto da página continua funcionando.
 "use strict";
 
@@ -51,44 +51,6 @@ const MAPS = {
   180: [[-1, 0, 1], [0, -1, 1]], 270: [[0, -1, 1], [1, 0, 0]],
 };
 
-// Quanto a câmera andou entre dois quadros pequenos em cinza, em frações da imagem; null = não andou
-const SW = 192, SH = 108, CLOCK = 11;
-function slip(a, b) {
-  let meanA = 0, meanB = 0;
-  for (let i = 0; i < a.length; i++) { meanA += a[i]; meanB += b[i]; }
-  const shift = (meanA - meanB) / a.length;
-  const cost = (dx, dy, step) => {
-    let total = 0, count = 0;
-    const x0 = Math.max(0, -dx), x1 = SW - Math.max(0, dx), y0 = CLOCK + Math.max(0, -dy), y1 = SH - Math.max(0, dy);
-    for (let y = y0; y < y1; y += step) {
-      let one = (y + dy) * SW + x0 + dx, two = y * SW + x0;
-      for (let x = x0; x < x1; x += step, one += step, two += step) { total += Math.abs(a[one] - b[two] - shift); count++; }
-    }
-    return total / count;
-  };
-  const still = cost(0, 0, 2);
-  if (still < 1.2) return null;
-  let best = [still, 0, 0];
-  for (let dy = -14; dy <= 14; dy += 2) for (let dx = -28; dx <= 28; dx += 2) {
-    const c = cost(dx, dy, 3);
-    if (c < best[0]) best = [c, dx, dy];
-  }
-  const near = new Map(), fine = (x, y) => {
-    const key = x * 1000 + y;
-    if (!near.has(key)) near.set(key, cost(x, y, 1));
-    return near.get(key);
-  };
-  let [, x, y] = best, low = fine(x, y);
-  for (let moved = true, turns = 0; moved && turns < 8; turns++) {
-    moved = false;
-    for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (fine(x + i, y + j) < low) { x += i; y += j; low = fine(x, y); moved = true; }
-  }
-  if (low > still * 0.6 || (Math.abs(x) < 1 && Math.abs(y) < 1)) return null;
-  // o custo cai em V, não em parábola
-  const between = (l, m, h) => { const steep = Math.max(l, h) - m; return steep > 0 ? (l - h) / (2 * steep) : 0; };
-  return [(x + between(fine(x - 1, y), low, fine(x + 1, y))) / SW, (y + between(fine(x, y - 1), low, fine(x, y + 1))) / SH];
-}
-
 class Screen {
   constructor(stage, video, canvas) {
     this.stage = stage;
@@ -96,15 +58,9 @@ class Screen {
     this.canvas = canvas;
     this.zoom = 1;
     this.pan = { x: 0, y: 0 };
-    this.off = { x: 0, y: 0 };   // deslize, em frações da imagem como aparece na tela
-    this.jump = { x: 0, y: 0 };
     this.rotation = this.level = 0;
-    this.enhance = this.aiming = this.steady = false;
-    this.until = 0;
-    this.last = null;
-    this.canAim = () => false;
-    this.onAim = this.onTap = this.onZoom = () => {};
-    this.calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.enhance = false;
+    this.onTap = this.onZoom = () => {};
     this.start();
     this.gestures();
     new ResizeObserver(() => { this.settle(); this.draw(); }).observe(stage);
@@ -142,17 +98,9 @@ class Screen {
       return made;
     };
     this.now = texture();
-    this.before = texture();
-    this.covered = false;
     this.gl = gl;
     this.canvas.addEventListener("webglcontextlost", event => { event.preventDefault(); this.gl = null; this.canvas.hidden = true; this.layout(); }, { once: true });
     this.canvas.addEventListener("webglcontextrestored", () => this.start(), { once: true });
-    this.small = [[768, 432], [384, 216], [SW, SH]].map(([w, h], i) => {
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      return canvas.getContext("2d", { alpha: false, willReadFrequently: i === 2 });
-    });
   }
 
   // ------------------------------------------------------------ quadros
@@ -174,76 +122,16 @@ class Screen {
 
   // recomeçou: o que estava na tela não vale mais
   reset() {
-    this.last = null;
-    this.covered = false;
     this.canvas.hidden = true;
-    this.hold(0, 0);
-    this.aiming = false;
   }
-
-  turning() { this.until = performance.now() + 3500; }
 
   frame() {
     const { gl, video } = this;
     if (!gl || !video.videoWidth) return;
-    let moved = null;
-    if (performance.now() < this.until && !this.calm) {
-      const seen = this.shrink();
-      if (this.last) moved = slip(this.last, seen);
-      this.last = seen;
-    } else this.last = null;
-    if (moved) [this.now, this.before] = [this.before, this.now];
     gl.bindTexture(gl.TEXTURE_2D, this.now);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
     this.canvas.hidden = false;
-    if (moved) this.slide(...this.turned(...moved));
     this.draw();
-  }
-
-  shrink() {
-    let from = this.video;
-    for (const context of this.small) {
-      context.drawImage(from, 0, 0, context.canvas.width, context.canvas.height);
-      from = context.canvas;
-    }
-    const data = this.small[2].getImageData(0, 0, SW, SH).data, gray = new Uint8Array(SW * SH);
-    for (let i = 0; i < gray.length; i++) gray[i] = (data[4 * i] * 77 + data[4 * i + 1] * 150 + data[4 * i + 2] * 29) >> 8;
-    return gray;
-  }
-
-  turned(dx, dy) {
-    for (let i = 0; i < this.rotation / 90; i++) [dx, dy] = [-dy, dx];
-    return [dx, dy];
-  }
-
-  slide(dx, dy) {
-    this.jump = { x: dx, y: dy };
-    this.covered = true;
-    this.hold(this.off.x + dx, this.off.y + dy);
-    if (!this.aiming) this.rest(760, this.steady);
-  }
-
-  hold(x, y) {
-    cancelAnimationFrame(this.ride);
-    this.off = { x, y };
-  }
-
-  // leva o deslize até zero; reto = passo igual, porque ainda vem outro salto
-  rest(time, straight = false) {
-    cancelAnimationFrame(this.ride);
-    const from = this.off, begin = performance.now();
-    const step = now => {
-      const part = Math.min(1, Math.max(0, (now - begin) / time)), left = straight ? 1 - part : (1 - part) ** 2;
-      this.off = { x: from.x * left, y: from.y * left };
-      this.draw();
-      if (part < 1) this.ride = requestAnimationFrame(step);
-    };
-    this.ride = requestAnimationFrame(step);
-  }
-
-  // a câmera chegou onde a pessoa arrastou, ou desistiu
-  arrive() {
-    if (this.aiming && !this.dragging) { this.aiming = false; this.rest(300); }
   }
 
   // ------------------------------------------------------------ desenho
@@ -292,9 +180,7 @@ class Screen {
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
-    // o quadro de antes do salto cobre a beirada que o deslize deixa vazia
-    if (this.covered && !this.aiming && (this.off.x || this.off.y)) paint(this.before, this.off.x - this.jump.x, this.off.y - this.jump.y);
-    paint(this.now, this.off.x, this.off.y);
+    paint(this.now, 0, 0);
   }
 
   // ------------------------------------------------------------ zoom e dedos
@@ -321,19 +207,12 @@ class Screen {
     let from = null, moved = false, tapped = 0, spread = 0, many = false;
     const place = event => { const box = stage.getBoundingClientRect(); return { x: event.clientX - box.left, y: event.clientY - box.top }; };
     const middle = () => { const [a, b] = [...fingers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, far: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
-    const drop = () => {
-      if (!this.dragging) return;
-      this.dragging = false;
-      const { x, y } = this.off;
-      if (!many && Math.max(Math.abs(x), Math.abs(y)) > 0.02) this.onAim(-x, -y);
-      else this.arrive();
-    };
     stage.addEventListener("pointerdown", event => {
       if (event.button) return;
       stage.setPointerCapture(event.pointerId);
       fingers.set(event.pointerId, place(event));
-      if (fingers.size === 1) { moved = many = false; from = { ...place(event), pan: this.pan, off: this.off }; }
-      if (fingers.size === 2) { many = true; drop(); spread = middle(); }
+      if (fingers.size === 1) { moved = many = false; from = { ...place(event), pan: this.pan }; }
+      if (fingers.size === 2) { many = true; spread = middle(); }
     });
     stage.addEventListener("pointermove", event => {
       if (!fingers.has(event.pointerId)) return;
@@ -348,21 +227,12 @@ class Screen {
       if (many || !from) return;
       const p = fingers.get(event.pointerId), dx = p.x - from.x, dy = p.y - from.y;
       if (!moved && Math.hypot(dx, dy) < 9) return;
-      if (!moved) {
-        moved = true;
-        if (this.zoom === 1 && this.canAim()) { this.dragging = this.aiming = true; }
-      }
+      moved = true;
       if (this.zoom > 1) { this.pan = { x: from.pan.x + dx, y: from.pan.y + dy }; this.settle(); this.draw(); }
-      else if (this.dragging) {
-        const fit = this.fit(), limit = v => Math.max(-0.6, Math.min(0.6, v));
-        this.hold(limit(from.off.x + dx / fit.w), limit(from.off.y + dy / fit.h));
-        this.draw();
-      }
     });
     const up = event => {
       if (!fingers.delete(event.pointerId)) return;
       if (event.type === "pointercancel") many = true;
-      drop();
       if (fingers.size || moved || many || event.type !== "pointerup") return;
       const now = performance.now();
       if (now - tapped < 320) {

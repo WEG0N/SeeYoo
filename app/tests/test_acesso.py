@@ -668,7 +668,7 @@ class AppTests(unittest.TestCase):
     def live_camera(self):
         cam = self.backend.cameras[0]
         cam._status = "live"
-        for name in ("move", "releaseMove", "stopMove", "aim", "goTo", "stopPilot", "toggleRecording"):
+        for name in ("move", "stopMove", "goTo", "stopPilot", "toggleRecording"):
             patch = mock.patch.object(cam, name)
             setattr(self, name, patch.start())
             self.addCleanup(patch.stop)
@@ -681,11 +681,9 @@ class AppTests(unittest.TestCase):
         self.assertEqual(self.command("mover", way="LEFT", again=True)[0], 200)
         self.assertEqual(self.move.call_count, 1)  # so avisa que ainda segura
         self.command("soltar")
-        self.releaseMove.assert_called_once_with()
+        self.stopMove.assert_called_once_with()
         self.command("mover", way="LEFT", again=True)  # chegou depois de soltar
         self.assertEqual(self.move.call_count, 1)
-        self.command("apontar", x=0.3, y=-7)
-        self.aim.assert_called_once_with(0.3, -1)
         for what, more, name, value in (("clarear", dict(level=2), "brighten", 2), ("realce", dict(on=False), "enhance", False),
                                         ("girar", dict(rotation=90), "rotation", 90)):
             code, answer = self.command(what, **more)
@@ -710,14 +708,14 @@ class AppTests(unittest.TestCase):
 
     def test_pedidos_errados_nao_fazem_nada(self):
         self.live_camera()
-        for what, more in (("mover", {}), ("mover", dict(way="STOP")), ("mover", dict(way=["LEFT"])), ("apontar", dict(x="1", y=0)),
-                           ("apontar", dict(x=float("nan"), y=0)), ("apontar", dict(x=True, y=0)), ("clarear", dict(level=9)),
+        for what, more in (("mover", {}), ("mover", dict(way="STOP")), ("mover", dict(way=["LEFT"])), ("apontar", dict(x=0.1, y=0)),
+                           ("clarear", dict(level=9)),
                            ("clarear", dict(level=True)), ("realce", dict(on=1)), ("girar", dict(rotation=45)), ("privacidade", dict(minutes=5)),
                            ("gravacao", dict(mode="x")), ("ir", dict(position="nada")), ("apagar", {}), ("nomear", dict(position="x", name="")),
                            ("removeCamera", {}), ("__init__", {}), (None, {}), ([], {})):
             self.assertEqual((what, more, self.ask("comando", "a", dict(what=what, **more))[0]), (what, more, 409))
         self.assertEqual(self.ask("comando", "outra", dict(what="mover", way="LEFT"))[0], 404)
-        self.assertFalse(self.move.called or self.aim.called or self.goTo.called)
+        self.assertFalse(self.move.called or self.goTo.called)
         self.backend.cameras[0]._status = "offline"
         self.assertIn("Espere", self.command("mover", way="LEFT")[1])
 
