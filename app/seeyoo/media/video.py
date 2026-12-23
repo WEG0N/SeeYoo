@@ -61,8 +61,9 @@ class VideoDecoder:
     MAX_QUEUE = 12
     MAX_HW_ERRORS = 3
 
-    def __init__(self, on_frame, use_gpu=True, on_picture=None):
+    def __init__(self, on_frame, use_gpu=True, on_picture=None, before=None):
         self._on_frame = on_frame  # chamado na thread do decodificador
+        self._before = before  # idem, com o av.VideoFrame, antes de on_frame
         self._on_picture = on_picture  # idem, com o av.VideoFrame original
         self._use_gpu = use_gpu
         self._queue = collections.deque()
@@ -140,6 +141,8 @@ class VideoDecoder:
                 packet = av.Packet(item[1])
                 packet.pts = packet.dts = item[2]
                 for frame in self._codec.decode(packet):
+                    if self._before is not None:
+                        self._before(frame)
                     self._on_frame(to_qt(frame))
                     if self._on_picture is not None:
                         self._on_picture(frame)

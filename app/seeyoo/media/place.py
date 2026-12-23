@@ -13,6 +13,8 @@ import threading
 import numpy as np
 
 W, H = 64, 36
+FINE_W, FINE_H = 384, 216  # para medir um salto com precisao de fracao de ponto
+LEAST_SLIP = 0.005     # menos que isso e tremor, nao giro
 MATCH = 0.7            # em gravacoes reais, lugares diferentes ficaram abaixo de 0,67
 OTHER_LIGHT = 0.4      # mesmo lugar com outra luz: so vale quase sem deslocamento
 LEAST_W, LEAST_H = 0.35, 0.5  # quanto as duas imagens precisam ter em comum
@@ -112,6 +114,44 @@ def sure(found):
     dx, dy, score = found
     missing = 1 - (1 - abs(dx)) * (1 - abs(dy))
     return score >= MATCH + 0.4 * max(0.0, missing - 0.3)
+
+
+class Glance:
+    """Um quadro visto durante o giro."""
+
+    def __init__(self, luma):
+        self.picture = Picture.of(luma)
+        h, w = luma.shape
+        rows = np.arange(FINE_H * 2) * h // (FINE_H * 2)
+        cols = np.arange(FINE_W * 2) * w // (FINE_W * 2)
+        self.fine = luma[rows][:, cols].astype(np.float32).reshape(
+            FINE_H, 2, FINE_W, 2).mean(axis=(1, 3))
+
+
+def slip(a, b, reach=3):
+    """(dx, dy) que a camera andou entre dois Glance, com erro bem menor que um ponto;
+    None se nao andou ou nao da para saber."""
+    found = offset(a.picture, b.picture)
+    if not sure(found) or max(abs(found[0]), abs(found[1])) < LEAST_SLIP:
+        return None
+    cx, cy = round(found[0] * FINE_W), round(found[1] * FINE_H)
+    top = FINE_H // 10  # o relogio da camera nao anda com a cena
+    costs = np.full((2 * reach + 1, 2 * reach + 1), np.inf)
+    for i, y in enumerate(range(cy - reach, cy + reach + 1)):
+        for j, x in enumerate(range(cx - reach, cx + reach + 1)):
+            one = a.fine[top + max(0, y):FINE_H + min(0, y), max(0, x):FINE_W + min(0, x)]
+            two = b.fine[top + max(0, -y):FINE_H + min(0, -y), max(0, -x):FINE_W + min(0, -x)]
+            costs[i, j] = np.abs(one[::2, ::2] - two[::2, ::2]).mean()
+    i, j = (int(v) for v in np.unravel_index(np.argmin(costs), costs.shape))
+    if not (0 < i < 2 * reach and 0 < j < 2 * reach):
+        return found[:2]  # o palpite estava longe demais para refinar
+
+    def between(low, mid, high):  # o custo cai em V, nao em parabola
+        steep = max(low, high) - mid
+        return (low - high) / (2 * steep) if steep > 0 else 0.0
+
+    return (float(cx - reach + j + between(costs[i, j - 1], costs[i, j], costs[i, j + 1])) / FINE_W,
+            float(cy - reach + i + between(costs[i - 1, j], costs[i, j], costs[i + 1, j])) / FINE_H)
 
 
 def same_place(a, b):

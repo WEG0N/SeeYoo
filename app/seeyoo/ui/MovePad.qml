@@ -19,7 +19,7 @@ Rectangle {
         onVideo: true
         onPressedChanged: {
             root.used()
-            pressed ? root.camera.move(command) : root.camera.stopMove()
+            pressed ? root.camera.move(command) : root.camera.releaseMove()
         }
     }
     IconButton {

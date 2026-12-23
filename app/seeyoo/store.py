@@ -90,6 +90,7 @@ class CameraConfig:
     channel: int = 0
     rotation: int = 0
     brighten: int = 0  # clarear a imagem na tela: 0 a 3
+    enhance: bool = True  # realce: abre sombras e afia o detalhe
     invert_x: bool = False
     invert_y: bool = False
     own_zoom: bool = False  # a camera tem zoom proprio (poucas tem)
@@ -149,6 +150,7 @@ class CameraConfig:
             cam.alert_days = "1111111"
         cam.rotation = cam.rotation if cam.rotation in (0, 90, 180, 270) else 0
         cam.brighten = cam.brighten if cam.brighten in (0, 1, 2, 3) else 0
+        cam.enhance = cam.enhance is not False
         return cam
 
 

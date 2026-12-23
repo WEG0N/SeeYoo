@@ -133,4 +133,11 @@ def verify(window, message):
 
 def in_background(work, answer):
     """Roda `work()` numa thread e entrega o resultado em `answer`."""
-    threading.Thread(target=lambda: answer(work()), name="windows-hello", daemon=True).start()
+    def run():
+        result = work()
+        try:
+            answer(result)
+        except RuntimeError:
+            pass  # o app fechou antes da resposta
+
+    threading.Thread(target=run, name="windows-hello", daemon=True).start()

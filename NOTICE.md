@@ -23,7 +23,7 @@ código da versão 0.3.2 para computador. `app/tests/fake_dvrip.py` também.
 - `muxer.py`: retirado; a gravação agora usa o FFmpeg (`media/writer.py`).
 - `vault.py`: cofre com nome próprio (SeeYoo); lê o do YooFree só na importação.
 - Todo o restante (`media/`, `ui/`, `camera.py`, `history.py`, `tray.py`,
-  `startup.py`, `chime.py`, `access.py`, `hello.py`, `web.py`, `update.py`, `assets/web/`,
+  `startup.py`, `chime.py`, `access.py`, `hello.py`, `web.py`, `remote.py`, `update.py`, `assets/web/`,
   `main.py`) e a pasta `instalador/` são novos. Os sons de aviso foram criados para o SeeYoo.
 
 ## Câmeras XMEye/iCSee

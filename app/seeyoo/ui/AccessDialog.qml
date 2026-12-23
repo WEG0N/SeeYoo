@@ -150,7 +150,13 @@ Popup {
                         checked = Qt.binding(() => root.access.webOn || root.asking === "web" && !root.access.webReady)
                     }
                 }
-                Note { text: "Celular, tablet ou TV no mesmo Wi-Fi. Só mostra imagem e som. Funciona com este PC ligado e o SeeYoo aberto; não funciona fora de casa." }
+                Note { text: "Celular, tablet ou TV no mesmo Wi-Fi. Funciona com este PC ligado e o SeeYoo aberto; não funciona fora de casa." }
+                Check {
+                    visible: root.access.webOn
+                    text: "Deixar mover a câmera e abrir gravações pela página"
+                    checked: root.access.webControl
+                    onToggled: root.access.setWebControl(checked)
+                }
                 ColumnLayout {
                     visible: root.asking === "web"
                     spacing: 10

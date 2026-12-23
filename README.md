@@ -2,7 +2,7 @@
 
 Suas câmeras no computador, **direto pela rede de casa**: **Yoosee / GW (Gwell)**, **iCSee / XMEye** e câmeras com **RTSP**, para **Windows 10 e 11**.
 
-Vídeo ao vivo com som, gravação, linha do tempo, avisos que reconhecem pessoa, animal e veículo, câmera que gira e página para ver no celular dentro de casa. **Sem conta, sem nuvem, sem anúncios, sem telemetria.**
+Vídeo ao vivo com som, gravação, linha do tempo, avisos que reconhecem pessoa, animal e veículo, câmera que gira e página para ver e controlar pelo celular dentro de casa. **Sem conta, sem nuvem, sem anúncios, sem telemetria.**
 
 [![Licença: GPL-3.0](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-5DCAA5.svg)](LICENSE.txt)
 [![Versão](https://img.shields.io/github/v/release/WEG0N/SeeYoo?label=vers%C3%A3o&color=5DCAA5)](../../releases/latest)
@@ -71,6 +71,7 @@ As telas são do aplicativo de verdade. As cenas são desenhos animados feitos p
 - 🔊 Som da câmera
 - 🔲 Todas as câmeras na mesma tela
 - 🔍 Zoom de 1x a 5x na roda do mouse, e o zoom da própria câmera, se ela tiver
+- ✨ Realce: sombras mais abertas e contornos mais nítidos, feito na placa de vídeo
 - 💡 Clarear a imagem escura, girar e tirar foto
 - 🪟 Janelinha que fica por cima dos outros programas
 - 🖥️ Tela de vigia: câmeras em tela cheia, sem o monitor apagar
@@ -99,7 +100,8 @@ As telas são do aplicativo de verdade. As cenas são desenhos animados feitos p
 
 **Mover**
 
-- 🕹️ Setas na tela e no teclado; segurar move sem parar
+- 🕹️ Setas na tela e no teclado; segurar move sem parar, e a imagem desliza entre um passo e outro
+- 👆 Arrastar a imagem para apontar a câmera (Yoosee)
 - 📌 Posições guardadas: um clique leva a câmera de volta
 - 🎯 Girar sozinha para seguir pessoa ou animal
 
@@ -107,7 +109,7 @@ As telas são do aplicativo de verdade. As cenas são desenhos animados feitos p
 
 - 🔒 Trava com senha ou Windows Hello
 - 🌙 Modo privacidade: para de receber imagem e som, por um tempo ou até você desligar
-- 📱 Página para ver as câmeras no celular, dentro de casa
+- 📱 Página para o celular, dentro de casa: ver, mover a câmera, gravar e abrir eventos e gravações
 - 🔄 Atualização pelo próprio aplicativo
 - 📦 Backup das configurações (sem as senhas)
 - 🎨 Tema claro e escuro
@@ -205,6 +207,7 @@ Se não achar, digite o IP da câmera. Ele aparece no roteador ou no aplicativo 
 | `E` | Eventos |
 | `A` | Avisos |
 | `L` | Clarear |
+| `N` | Realce |
 | `R` | Girar a imagem |
 | `J` | Janelinha |
 | `V` | Tela de vigia |
@@ -236,6 +239,8 @@ O SeeYoo precisa estar aberto para gravar e avisar. Ao fechar a janela com algo 
 
 ### Posições e seguir
 
+Com o zoom em 1x, arraste a imagem ao vivo: a câmera gira até onde você soltou. Pela rede local, uma Yoosee aceita um passo a cada 0,7 segundo; o SeeYoo suaviza o que aparece na tela, mas não gira mais rápido que isso.
+
 Só em câmeras Yoosee, que não informam para onde estão apontadas. O SeeYoo guarda uma imagem de cada posição e acha o caminho de volta comparando com a imagem ao vivo.
 
 Seguir gira a câmera devagar: acompanha quem fica no lugar, não quem só passa. Sem ver ninguém por 30 segundos, ela volta.
@@ -249,7 +254,9 @@ Seguir gira a câmera devagar: acompanha quem fica no lugar, não quem só passa
 3. No celular, no mesmo Wi-Fi, digite o endereço que aparece, como `http://192.168.0.10:8090`.
 4. Se não abrir, o Windows está bloqueando a entrada. Quando ele perguntar sobre o Python, permita em redes privadas, e confira se o seu Wi-Fi está marcado como rede privada.
 
-O computador precisa estar ligado com o SeeYoo aberto. A página mostra imagem e som; não move a câmera nem abre gravações.
+O computador precisa estar ligado com o SeeYoo aberto. Pela página dá para ver e ouvir, mover a câmera, usar as posições, dar zoom com os dedos, tirar foto, gravar, clarear, girar, ligar o modo privacidade e abrir eventos e gravações. Cadastrar câmera, mudar avisos e senhas, só no computador.
+
+Para deixar a página só para ver, desligue **Deixar mover a câmera e abrir gravações pela página**, no mesmo lugar.
 
 A senha não viaja pela rede, mas a página usa `http`, sem criptografia: quem tem acesso à sua rede pode, em tese, ver o que passa. **Não abra essa porta no roteador.**
 
@@ -329,7 +336,7 @@ O reconhecimento usa um modelo de 41 MB que não cabe no repositório. Baixe [`d
 
 ### Testes
 
-São 264 testes. Nenhum precisa de câmera nem de internet: eles sobem câmeras simuladas em `127.0.0.1`.
+São 279 testes. Nenhum precisa de câmera nem de internet: eles sobem câmeras simuladas em `127.0.0.1`.
 
 ```powershell
 $env:QT_QPA_PLATFORM = 'offscreen'
@@ -374,7 +381,7 @@ app/
   seeyoo/media/       vídeo, som, gravação, movimento, reconhecimento, posições
   seeyoo/ui/          telas (Qt Quick)
   seeyoo/assets/web/  página do navegador
-  seeyoo/*.py         câmeras, histórico, avisos, trava, atualização
+  seeyoo/*.py         câmeras, histórico, avisos, trava, página, atualização
   tests/              testes com câmeras simuladas
 instalador/           instalador, desinstalador e o script que monta tudo
 docs/                 página do projeto (GitHub Pages)
@@ -394,7 +401,7 @@ Uma das correções, para câmeras que juntam SPS, PPS e IDR no mesmo pacote e f
 
 - Fala só com as câmeras que você cadastrou, dentro da sua rede. A única consulta externa é a de versão nova, ao GitHub.
 - As senhas ficam no Gerenciador de Credenciais do Windows e não vão no backup.
-- A página do navegador vem desligada, exige senha, recusa endereços de fora da rede de casa e faz esperar depois de senhas erradas.
+- A página do navegador vem desligada, exige senha, recusa endereços de fora da rede de casa e faz esperar depois de senhas erradas. Ela só aceita uma lista fechada de comandos, e dá para deixá-la só para ver.
 - Instala só para o seu usuário e nunca pede administrador.
 - A atualização confere tamanho e SHA-256. Isso protege contra arquivo estragado ou trocado no caminho, não contra a conta do GitHub ser invadida.
 

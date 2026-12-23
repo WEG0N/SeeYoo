@@ -319,6 +319,51 @@ class ServerTests(unittest.TestCase):
         page = (web.PAGES / "index.html").read_text(encoding="utf-8")
         self.assertNotRegex(page, r"<script>|<style|\sstyle=|\son\w+=|https?://")  # a CSP barraria
 
+    def test_arquivo_em_pedacos(self):
+        """Sem pedacos o video nao pula de lugar, e o iPhone nem toca."""
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "a.mp4"
+            file.write_bytes(bytes(range(256)) * 4)
+            self.server.ask = lambda view, key, data: (200, file) if (view, key) == ("gravacao", "7") else (404, "x")
+            cookie = self.cookie()
+            whole = file.read_bytes()
+            for wanted, code, body, where in (
+                    (None, 200, whole, None), ("bytes=0-", 206, whole, "bytes 0-1023/1024"),
+                    ("bytes=10-19", 206, whole[10:20], "bytes 10-19/1024"),
+                    ("bytes=1000-9999", 206, whole[1000:], "bytes 1000-1023/1024"),
+                    ("bytes=-24", 206, whole[-24:], "bytes 1000-1023/1024"),
+                    ("bytes=x", 200, whole, None), ("bytes=1024-", 416, None, "bytes */1024"),
+                    ("bytes=9-3", 416, None, "bytes */1024")):
+                answer = self.ask("GET", "/gravacao/7", Cookie=cookie, **({"Range": wanted} if wanted else {}))
+                self.assertEqual((wanted, answer.status, answer.getheader("Content-Range")), (wanted, code, where))
+                data = answer.read()
+                if body is not None:
+                    self.assertEqual(data, body, wanted)
+            # a gravacao em andamento cresce; o tamanho combinado nao muda
+            answer = self.ask("GET", "/gravacao/7?ate=100", Cookie=cookie, Range="bytes=90-")
+            self.assertEqual((answer.getheader("Content-Range"), answer.read()), ("bytes 90-99/100", whole[90:100]))
+            self.assertEqual(self.ask("GET", "/gravacao/8", Cookie=cookie).status, 404)
+            self.assertEqual(self.ask("GET", "/gravacao/7").status, 401)
+            file.unlink()
+            self.assertEqual(self.ask("GET", "/gravacao/7", Cookie=cookie).status, 404)
+
+    def test_comando_exige_entrar_e_vir_daqui(self):
+        asked = []
+        self.server.ask = lambda *a: asked.append(a) or (200, {})
+        body = dict(camera="c1", what="mover", way="LEFT")
+        self.assertEqual(self.ask("POST", "/api/comando", body).status, 401)
+        cookie = self.cookie()
+        self.assertEqual(self.ask("POST", "/api/comando", body, Cookie=cookie,
+                                  Origin="http://site-ruim.com").status, 403)
+        self.assertEqual(self.ask("POST", "/api/comando", body, Cookie=cookie,
+                                  Content_Type="text/plain").status, 400)
+        self.assertEqual(self.ask("GET", "/api/comando", Cookie=cookie).status, 404)
+        for path in ("/api/eventos/c1", "/api/gravacoes/c1", "/foto/c1", "/evento/1", "/gravacao/1"):
+            self.assertEqual((path, self.ask("GET", path).status), (path, 401))
+        self.assertEqual(asked, [])
+        self.assertEqual(self.ask("POST", "/api/comando", body, Cookie=cookie).status, 200)
+        self.assertEqual(asked, [("comando", "c1", body)])
+
     def test_so_serve_os_arquivos_da_lista(self):
         for path in ("/../web.py", "/..%2fweb.py", "/assets/web/app.js", "/C:/Windows/win.ini",
                      "/config.json", "/api", "/imagem/", "/imagem/../c1", "/imagem/c1/x"):
@@ -608,6 +653,111 @@ class AppTests(unittest.TestCase):
                 thread.start()
                 until(lambda: not thread.is_alive())
         self.assertEqual((answer[0][:2], answer[1]), (b"\xff\xd8", None))
+
+    def ask(self, view, key, data=None):
+        """Como a pagina pede: de outra thread, com a tela viva."""
+        answer = []
+        thread = threading.Thread(target=lambda: answer.append(self.access._ask(view, key, data or {})))
+        thread.start()
+        until(lambda: not thread.is_alive())
+        return answer[0]
+
+    def command(self, what, **more):
+        return self.ask("comando", "a", dict(what=what, **more))
+
+    def live_camera(self):
+        cam = self.backend.cameras[0]
+        cam._status = "live"
+        for name in ("move", "releaseMove", "stopMove", "aim", "goTo", "stopPilot", "toggleRecording"):
+            patch = mock.patch.object(cam, name)
+            setattr(self, name, patch.start())
+            self.addCleanup(patch.stop)
+        return cam
+
+    def test_comandos_da_pagina(self):
+        cam = self.live_camera()
+        self.assertEqual(self.command("mover", way="LEFT")[0], 200)
+        self.move.assert_called_once_with("LEFT")
+        self.assertEqual(self.command("mover", way="LEFT", again=True)[0], 200)
+        self.assertEqual(self.move.call_count, 1)  # so avisa que ainda segura
+        self.command("soltar")
+        self.releaseMove.assert_called_once_with()
+        self.command("mover", way="LEFT", again=True)  # chegou depois de soltar
+        self.assertEqual(self.move.call_count, 1)
+        self.command("apontar", x=0.3, y=-7)
+        self.aim.assert_called_once_with(0.3, -1)
+        for what, more, name, value in (("clarear", dict(level=2), "brighten", 2), ("realce", dict(on=False), "enhance", False),
+                                        ("girar", dict(rotation=90), "rotation", 90)):
+            code, answer = self.command(what, **more)
+            self.assertEqual((what, code, answer["camera"][name], getattr(cam, name)), (what, 200, value, value))
+        self.command("gravar", on=True)
+        self.command("gravar", on=False)  # ja estava parado
+        self.assertEqual(self.toggleRecording.call_count, 1)
+        self.command("gravacao", mode="always")
+        self.assertEqual(cam.config.record, "always")
+        self.command("privacidade", minutes=15)
+        self.assertTrue(self.backend.privacy)
+        self.command("privacidade", minutes=0)
+        self.assertFalse(self.backend.privacy)
+
+    def test_pagina_que_some_nao_deixa_a_camera_girando(self):
+        self.live_camera()
+        remote = self.access.remote
+        remote._timer.setInterval(120)
+        self.command("mover", way="UP")
+        self.assertTrue(until(lambda: self.stopMove.called))
+        self.assertIsNone(remote._holding)
+
+    def test_pedidos_errados_nao_fazem_nada(self):
+        self.live_camera()
+        for what, more in (("mover", {}), ("mover", dict(way="STOP")), ("mover", dict(way=["LEFT"])), ("apontar", dict(x="1", y=0)),
+                           ("apontar", dict(x=float("nan"), y=0)), ("apontar", dict(x=True, y=0)), ("clarear", dict(level=9)),
+                           ("clarear", dict(level=True)), ("realce", dict(on=1)), ("girar", dict(rotation=45)), ("privacidade", dict(minutes=5)),
+                           ("gravacao", dict(mode="x")), ("ir", dict(position="nada")), ("apagar", {}), ("nomear", dict(position="x", name="")),
+                           ("removeCamera", {}), ("__init__", {}), (None, {}), ([], {})):
+            self.assertEqual((what, more, self.ask("comando", "a", dict(what=what, **more))[0]), (what, more, 409))
+        self.assertEqual(self.ask("comando", "outra", dict(what="mover", way="LEFT"))[0], 404)
+        self.assertFalse(self.move.called or self.aim.called or self.goTo.called)
+        self.backend.cameras[0]._status = "offline"
+        self.assertIn("Espere", self.command("mover", way="LEFT")[1])
+
+    def test_so_ver_desliga_o_controle(self):
+        self.live_camera()
+        self.access.setWebPassword("paginacasa", "paginacasa")
+        self.assertTrue(self.access.webControl)
+        self.backend._tick()
+        self.assertTrue(self.access._server.cameras()[0]["control"])
+        self.access.setWebControl(False)
+        self.backend._tick()
+        self.assertNotIn("control", self.access._server.cameras()[0])
+        for view in ("comando", "eventos", "gravacoes", "foto"):
+            self.assertEqual((view, self.ask(view, "a", dict(what="mover", way="LEFT"))[0]), (view, 403))
+        self.assertFalse(self.move.called)
+        self.access.setWebPassword("outrasenha", "outrasenha")  # trocar a senha nao religa
+        self.assertFalse(self.access.webControl)
+
+    def test_eventos_e_gravacoes_para_a_pagina(self):
+        file = self.dir / "a.mp4"
+        file.write_bytes(b"mp4")
+        now, history = time.time(), self.backend._history
+        history.save("a", str(file), now - 60, now - 10, 3, False)
+        event = history.begin_event("a", now - 30, "person")
+        history.end_event(event, now - 25)
+        history.photo(event).write_bytes(b"jpg")
+        history.begin_event("a", now - 500, "motion")
+        code, answer = self.ask("eventos", "a")
+        self.assertEqual((code, len(answer["events"])), (200, 2))
+        first, second = answer["events"]
+        self.assertEqual((first["title"], first["photo"], second["part"], second["photo"]), ("Pessoa", True, None, False))
+        self.assertAlmostEqual(first["at"], 27, delta=0.2)
+        self.assertEqual(self.ask("evento", str(event)), (200, history.photo(event)))
+        self.assertEqual(self.ask("gravacao", str(first["part"])), (200, file))
+        self.assertEqual(self.ask("gravacao", "999")[0], 404)
+        self.assertEqual(self.ask("eventos", "outra")[0], 404)
+        code, answer = self.ask("gravacoes", "a", dict(dia="../x"))
+        self.assertEqual((code, answer["parts"][-1]["seconds"]), (200, 50))
+        self.assertNotIn(str(self.dir), json.dumps(answer))
+        self.assertEqual(self.ask("foto", "a")[0], 404)  # ainda sem imagem
 
     def test_nomes_usados_nas_telas_existem(self):
         for name in ("LockScreen", "AccessDialog"):

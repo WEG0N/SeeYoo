@@ -200,6 +200,7 @@ FocusScope {
                 id: stage
                 anchors.fill: parent
                 brighten: root.camera.brighten
+                enhance: root.camera.enhance
                 VideoOutput {
                     id: output
                     anchors.fill: parent

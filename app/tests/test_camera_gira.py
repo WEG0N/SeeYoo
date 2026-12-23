@@ -262,6 +262,57 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(cam.got("light"), [])
 
 
+class SlipTests(unittest.TestCase):
+    """O salto da camera entre dois quadros: e dele que sai o deslize na tela."""
+
+    def test_mede_com_erro_menor_que_um_ponto(self):
+        wide = np.kron(room(), np.ones((4, 4)))
+        h, w = VH * 4, VW * 4
+
+        def at(x, y):
+            return place.Glance(np.clip(wide[y:y + h, x:x + w], 0, 255).astype(np.uint8))
+
+        for dx, dy in ((40, 0), (-36, 0), (0, 24), (20, -16)):
+            x, y = 200, 100
+            moved = place.slip(at(x, y), at(x + dx, y + dy))
+            self.assertIsNotNone(moved, (dx, dy))
+            self.assertAlmostEqual(moved[0], dx / w, delta=0.0025)
+            self.assertAlmostEqual(moved[1], dy / h, delta=0.004)
+
+    def test_parada_ou_lisa_nao_inventa_salto(self):
+        still = place.Glance(np.clip(room()[:VH, :VW], 0, 255).astype(np.uint8))
+        self.assertIsNone(place.slip(still, still))
+        flat = place.Glance(np.full((VH, VW), 120, np.uint8))
+        self.assertIsNone(place.slip(flat, flat))
+
+
+class AimTests(unittest.TestCase):
+    def setUp(self):
+        self.cam = FakeCamera()
+        self.addCleanup(self.cam.close)
+
+    def aim(self, dx, dy):
+        start = self.cam.x, self.cam.y
+        self.cam.reports.clear()
+        self.cam.pilot.aim(dx, dy)
+        self.assertTrue(until(lambda: (pilot.AIMING, "") in self.cam.got("state")
+                              and self.cam.got("state")[-1][0] == pilot.IDLE))
+        return self.cam.x - start[0], self.cam.y - start[1]
+
+    def test_anda_o_que_a_pessoa_arrastou(self):
+        moved = self.aim(0.3, 0)
+        self.assertAlmostEqual(moved[0], 0.3, delta=0.04)
+        self.assertAlmostEqual(moved[1], 0, delta=0.01)
+        moved = self.aim(-0.2, 0.15)
+        self.assertAlmostEqual(moved[0], -0.2, delta=0.04)
+        self.assertAlmostEqual(moved[1], 0.15, delta=0.05)
+
+    def test_fim_de_curso_desiste(self):
+        self.cam.x = 3.0
+        self.aim(0.5, 0)
+        self.assertLess(len(self.cam.sent), 30)
+
+
 class FollowTests(unittest.TestCase):
     def setUp(self):
         self.cam = FakeCamera()
@@ -396,6 +447,62 @@ class BackendTests(test_base.Base):
         self.assertEqual(self.cam._pilot.follow, ("person", "animal"))
         self.backend.setAlerts(self.cam, dict(smart=False))
         self.assertEqual(self.cam._pilot.follow, ())
+
+    def fake_motor(self, **more):
+        self.cam._client = mock.Mock(state=LIVE)
+        self.addCleanup(setattr, self.cam, "_client", None)
+        self.cam._onvif = mock.Mock(available=True, stops=False, busy=0, **more)
+        self.addCleanup(setattr, self.cam, "_onvif", None)
+        return lambda: [c.args[0] for c in self.cam._onvif.send.call_args_list]
+
+    def test_toque_depois_de_inverter_vence_a_folga(self):
+        sent = self.fake_motor()
+        self.cam.move("LEFT")
+        self.cam.releaseMove()
+        for _ in range(8):
+            self.cam._repeat_move()
+        self.assertEqual(sent(), ["LEFT"] * 5 + ["STOP"])  # acabou de abrir: pode haver folga
+        self.cam._onvif.send.reset_mock()
+        self.cam.move("LEFT")
+        self.cam.releaseMove()
+        self.assertEqual(sent(), ["LEFT", "STOP"])  # sem inverter, um toque e um passo
+        self.cam._onvif.send.reset_mock()
+        self.cam.move("RIGHT")
+        self.cam.releaseMove()
+        for _ in range(8):
+            self.cam._repeat_move()
+        self.assertEqual(sent(), ["RIGHT"] * 5 + ["STOP"])
+        self.cam._onvif.send.reset_mock()
+        self.cam.move("LEFT")
+        self.cam.releaseMove()
+        self.cam._drift = (-0.03, 0.0)  # a imagem ja andou: nao precisa de mais
+        for _ in range(6):
+            self.cam._repeat_move()
+        self.assertEqual(sent(), ["LEFT", "STOP"])
+
+    def test_salto_vai_para_a_tela_girado(self):
+        jumps = []
+        self.cam.slid.connect(lambda *j: jumps.append(j))
+        self.cam._latest = (self.cam._last_frame, (0.04, 0.0))
+        self.cam._show_frame()
+        self.cam.rotation = 90
+        self.cam._latest = (self.cam._last_frame, (0.08, 0.0))
+        self.cam._show_frame()
+        self.cam._latest = (self.cam._last_frame, (0.08, 0.0))
+        self.cam._show_frame()
+        self.assertEqual(len(jumps), 2)
+        self.assertAlmostEqual(jumps[0][0], 0.04)
+        self.assertAlmostEqual(jumps[1][0], 0)
+        self.assertAlmostEqual(jumps[1][1], 0.04)
+
+    def test_arrastar_a_imagem_girada(self):
+        self.fake_motor()
+        self.cam.rotation = 90
+        with mock.patch.object(self.cam._pilot, "aim") as aim:
+            self.cam.aim(0.0, 0.2)
+        dx, dy = aim.call_args.args
+        self.assertAlmostEqual(dx, 0.2)
+        self.assertAlmostEqual(dy, 0)
 
     def test_apagar_a_camera_apaga_o_mapa(self):
         file = self.backend._map_file("a")

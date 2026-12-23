@@ -436,6 +436,8 @@ class OnvifTests(unittest.TestCase):
         self.assertEqual(result, [True])
         self.assertTrue(onvif.available)
         self.assertEqual(onvif.token, "tok-cam")
+        self.assertTrue(onvif.stops)
+        self.assertIn("Stop", FakeOnvif.hits.pop()[1])  # a sondagem pergunta se ela sabe parar
 
         failed = []
         onvif.send("LEFT", on_fail=lambda: failed.append(1))
@@ -448,6 +450,40 @@ class OnvifTests(unittest.TestCase):
         self.assertTrue(any("tok-cam" in h[2] and "PanTilt" in h[2] for h in moves))
         self.assertTrue(any("Stop" in h[1] for h in ptz_hits))
         self.assertEqual(failed, [])
+
+    def test_camera_que_desliga_na_cara_nao_recebe_parar(self):
+        class Rude(FakeOnvif):
+            def do_POST(self):  # noqa: N802
+                if "Stop" in (self.headers.get("SOAPAction") or ""):
+                    self.close_connection = True
+                    return self.connection.close()
+                time.sleep(0.15 if "Move" in self.headers.get("SOAPAction", "") else 0)
+                super().do_POST()
+
+        FakeOnvif.hits, FakeOnvif.require_auth = [], False
+        self.addCleanup(setattr, FakeOnvif, "require_auth", True)
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Rude)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(lambda: (srv.shutdown(), srv.server_close()))
+        onvif = OnvifPtz("127.0.0.1", port=srv.server_address[1])
+        self.addCleanup(onvif.shutdown)
+        result = []
+        onvif.probe(result.append)
+        self.assertTrue(wait_until(lambda: result, timeout=6))
+        self.assertEqual((result, onvif.stops), ([True], False))
+        onvif.send("STOP", on_fail=lambda: self.fail("nao devia sair"))
+        self.assertEqual(onvif.busy, 0)
+        # mudou de direcao: o que nao saiu nao sai mais
+        FakeOnvif.hits = []
+        for _ in range(3):
+            onvif.send("LEFT")
+        self.assertTrue(wait_until(lambda: onvif.busy < 3, timeout=4))
+        onvif.clear()
+        onvif.send("RIGHT")
+        self.assertTrue(wait_until(lambda: not onvif.busy, timeout=4))
+        moves = [h[2] for h in FakeOnvif.hits if "ContinuousMove" in h[1]]
+        self.assertLess(len(moves), 4)
+        self.assertNotEqual(moves[0], moves[-1])
 
     def test_porta_fechada_cai_no_fallback(self):
         s = socket.socket()

@@ -25,6 +25,7 @@ from .history import History, day_bounds
 from .media import clip, loudness, motion, objects, recorder, scene
 from .store import (FOLLOW, LOITER, MOST_POSITIONS, OBJECTS, CameraConfig, Store, clean_line,
                     clean_pets)
+from .remote import Remote
 from .update import Updates
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -241,6 +242,7 @@ class Backend(QObject):
         self._scan_progress.connect(self._on_progress)
         self._scan_done.connect(self._on_done)
         self._access = Access(store, self._find, self)
+        self._access.remote = self._remote = Remote(self, self._history)
         self._access.lockedChanged.connect(self._on_locked)
         self._access.entered.connect(lambda address: self._set_notice(
             f"Um aparelho entrou pelo navegador: {address}"))
@@ -294,10 +296,14 @@ class Backend(QObject):
         cam.mutedChanged.connect(lambda: self._on_muted(cam))
         cam.brighten = config.brighten
         cam.brightenChanged.connect(lambda: self._keep(config, brighten=cam.brighten))
+        cam.enhance = config.enhance
+        cam.enhanceChanged.connect(lambda: self._keep(config, enhance=cam.enhance))
         cam.rotationChanged.connect(lambda: self._keep(config, rotation=cam.rotation))
         cam.passwordRefused.connect(lambda: self._keep(config, auth_failed=True))
         cam.connected.connect(lambda: self._keep(config, auth_failed=False))
         cam.message.connect(self._set_notice)
+        cam.message.connect(lambda text, url: self._remote.heard(config.id, text))
+        cam.pilotChanged.connect(lambda: self._access.publish(self._cameras))  # a pagina ve na hora
         cam.segment.connect(lambda event: self._on_segment(config, event))
         cam.setRecordMode(config.record)
         cam.detected.connect(lambda *args: self._on_detected(config, cam, *args))
@@ -377,6 +383,9 @@ class Backend(QObject):
 
     def _find(self, config_id):
         return next((c for c in self._cameras if c.config.id == config_id), None)
+
+    def findCamera(self, config_id):
+        return self._find(config_id)
 
     @Slot(QObject)
     def openCamera(self, cam):
@@ -1035,6 +1044,11 @@ class Backend(QObject):
             self.setGuard(False)
             self._access.lock()
         self._update_sound()
+
+    @Slot()
+    def tellDrag(self):
+        if self.firstTime("told_drag"):
+            self._set_notice("Dica: arraste a imagem para apontar a câmera para outro lado")
 
     def firstTime(self, what):
         """True so na primeira vez que perguntarem por isto."""

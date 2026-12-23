@@ -7,6 +7,7 @@ Item {
 
     property real zoom: 1
     property int brighten: 0
+    property bool enhance: false
     default property alias content: video.data
     property bool gliding: false  // so os botoes deslizam; a roda responde na hora
     signal used()
@@ -49,8 +50,8 @@ Item {
 
     Item {
         anchors.fill: parent
-        layer.enabled: root.brighten > 0
-        layer.effect: Brighten { level: root.brighten }
+        layer.enabled: root.brighten > 0 || root.enhance
+        layer.effect: Brighten { level: root.brighten; sharpen: root.enhance; spread: Math.max(1, root.zoom * 0.7) }
         Item {
             id: video
             width: root.width

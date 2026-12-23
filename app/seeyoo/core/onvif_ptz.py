@@ -49,6 +49,9 @@ class OnvifPtz:
         self.media_url = f"http://{host}:{port}/onvif/media_service"
         self.token = "IPCProfilesToken0"
         self.available = False
+        self.stops = True  # a camera entende "parar"? o probe descobre
+        self._stale = 0    # pedidos anteriores a este numero nao saem mais
+        self._sent = 0
         self._closed = False
         self.busy = 0  # comandos na fila ou em andamento
         self._q = queue.Queue()
@@ -80,6 +83,8 @@ class OnvifPtz:
         def task():
             ok = self._probe()
             self.available = ok
+            if ok:
+                self.stops = self._can_stop()
             if on_done is not None:
                 try:
                     on_done(ok)
@@ -122,8 +127,31 @@ class OnvifPtz:
             ok = True
         return ok
 
+    def _can_stop(self):
+        """Ha firmware que anda um passo por pedido e desliga na cara de quem manda
+        parar. La, cada "parar" so atrasa o pedido seguinte em 0,7 s."""
+        try:
+            return 200 <= self._soap(self.ptz_url, STOP_ACTION, self._stop_body())[0] < 300
+        except (TimeoutError, socket.timeout):
+            return True
+        except OSError:
+            return False
+
+    def clear(self):
+        """Esquece os pedidos que ainda nao sairam (a pessoa mudou de direcao)."""
+        with self._lock:
+            self._stale = self._sent
+
     def send(self, command, on_fail=None):
+        if command in ("STOP", "ZOOM_STOP") and not self.stops:
+            return
+        with self._lock:
+            self._sent += 1
+            number = self._sent
+
         def task():
+            if number <= self._stale:
+                return
             if not self._send_sync(command) and on_fail is not None:
                 try:
                     on_fail()

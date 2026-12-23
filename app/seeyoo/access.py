@@ -16,6 +16,7 @@ from ctypes import wintypes
 from PySide6.QtCore import Property, QBuffer, QIODevice, QObject, Qt, QUrl, Signal, Slot
 
 from . import hello, web
+from .remote import Refused
 
 SHORTEST = 4
 AFTER = (0, 1, 5, 15, 30)  # minutos sem mexer no PC; 0 = nunca
@@ -56,11 +57,13 @@ class Access(QObject):
     _hello_said = Signal(bool)
     _sessions_changed = Signal()
     _picture_wanted = Signal(str, object)
+    _asked = Signal(str, str, object, object)
 
     def __init__(self, store, find, parent=None):
         """find(id) -> Camera ou None."""
         super().__init__(parent)
         self._store, self._find = store, find
+        self.remote = None  # remote.Remote: o que a pagina pode pedir
         self._locked = self.hasLock
         self._by_hello = False  # entrou sem a senha: pode trocar sem saber a antiga
         self._due = False       # o tempo passou com a tela de vigia aberta
@@ -75,6 +78,7 @@ class Access(QObject):
         self._hello_said.connect(self._on_hello_said, queued)
         self._sessions_changed.connect(self._keep_sessions, queued)
         self._picture_wanted.connect(self._on_picture_wanted, queued)
+        self._asked.connect(self._on_asked, queued)
 
     def begin(self):
         hello.in_background(hello.available, self._hello_there.emit)
@@ -283,7 +287,7 @@ class Access(QObject):
                         self._sessions_changed.emit, self.entered.emit)
         try:
             self._server = web.Server(web.PORT, door, lambda: self._cameras,
-                                      lambda key: self._hubs.get(key), self._picture)
+                                      lambda key: self._hubs.get(key), self._picture, self._ask)
         except OSError as e:
             logging.warning("pagina no navegador: %s", e)
             self._problem = f"A porta {web.PORT} deste PC já está em uso por outro programa"
@@ -309,8 +313,12 @@ class Access(QObject):
             if cam.live.on != (self._server is not None):
                 cam.live.on = self._server is not None
         self._hubs = hubs
-        self._cameras = [dict(id=c.config.id, name=c.name, status=c.status, rotation=c.rotation,
-                              sound=c.hasAudio, happening=c.happening) for c in cameras]
+        self._cameras = [self._describe(c) for c in cameras]
+
+    def _describe(self, c):
+        return dict(id=c.config.id, name=c.name, status=c.status, rotation=c.rotation,
+                    sound=c.hasAudio, happening=c.happening,
+                    **(self.remote.state(c) if self.remote and self.webControl else {}))
 
     def _keep_sessions(self):
         if self._server is not None:
@@ -334,6 +342,40 @@ class Access(QObject):
                     found.append(bytes(buffer.data()))
         done.set()
 
+    def _ask(self, view, key, data):
+        """Thread do navegador: (codigo, resposta) feitos na thread da tela."""
+        done, found = threading.Event(), []
+        self._asked.emit(view, key, data, (done, found))
+        return found[0] if done.wait(PICTURE_SECS) and found else (503, "O SeeYoo está ocupado")
+
+    def _on_asked(self, view, key, data, answer):
+        done, found = answer
+        try:
+            if self.remote is None or not self.webControl:
+                found.append((403, "O controle pela página está desligado no computador"))
+            elif view != "comando":
+                result = self.remote.answer(view, key, data)
+                found.append((404, "Não existe") if result is None else (200, result))
+            elif (cam := self._find(key)) is None:
+                found.append((404, "Câmera não encontrada"))
+            else:
+                self.remote.command(cam, data)
+                self.publish(self._store_cameras())
+                found.append((200, dict(camera=self._describe(cam))))
+        except Refused as e:
+            found.append((409, str(e)))
+        except Exception:  # noqa: BLE001  (um pedido estranho nao derruba a tela)
+            logging.exception("pedido da pagina: %s", view)
+            found.append((500, "O SeeYoo não conseguiu fazer isso"))
+        done.set()
+
+    def _store_cameras(self):
+        return [cam for c in self._store.cameras if (cam := self._find(c.id)) is not None]
+
+    @Slot(bool)
+    def setWebControl(self, on):
+        self._keep_web(control=bool(on))
+
     @Property(str, notify=changed)
     def webAddress(self):
         cameras = self._store.cameras
@@ -342,6 +384,8 @@ class Access(QObject):
 
     webOn = Property(bool, lambda self: self._web_data().get("on") is True, notify=changed)
     webReady = Property(bool, lambda self: bool(self._web_data()), notify=changed)
+    webControl = Property(bool, lambda self: self._web_data().get("control") is not False,
+                          notify=changed)
     webProblem = Property(str, lambda self: self._problem, notify=changed)
     webUrl = Property(QUrl, lambda self: QUrl(f"http://127.0.0.1:{web.PORT}"), constant=True)
     devices = Property(int, lambda self: len(self._server.door.sessions()) if self._server else 0,

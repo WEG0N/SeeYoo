@@ -129,6 +129,23 @@ class History:
             "WHERE camera=? AND end>? AND start<? "
             "ORDER BY start", (camera, first, last)).fetchall()
 
+    def parts(self, camera, day):
+        """[(numero, inicio, fim)] do dia, para quem nao pode ver o caminho do arquivo."""
+        first, last = day_bounds(day)
+        return self._db.execute(
+            "SELECT rowid, start, end FROM segments WHERE camera=? AND end>? AND start<? "
+            "ORDER BY start", (camera, first, last)).fetchall()
+
+    def part_at(self, camera, when):
+        """(numero, inicio) da gravacao deste instante, ou None."""
+        return self._db.execute(
+            "SELECT rowid, start FROM segments WHERE camera=? AND start<=? AND (open OR end>=?) "
+            "ORDER BY start DESC LIMIT 1", (camera, when, when)).fetchone()
+
+    def part_file(self, number):
+        row = self._db.execute("SELECT path FROM segments WHERE rowid=?", (number,)).fetchone()
+        return row and row[0]
+
     def days(self, camera):
         """Dias com gravacao, do mais antigo ao mais novo."""
         rows = self._db.execute("SELECT start, end FROM segments WHERE camera=?", (camera,))

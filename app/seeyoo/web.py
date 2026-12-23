@@ -4,7 +4,9 @@
   quem vem da internet e recusado antes de qualquer resposta.
 - A senha nunca passa pela rede: o navegador prova que a conhece (como no SCRAM,
   RFC 5802) e o app guarda so o que serve para conferir a prova.
-- So mostra imagem e som. Nada aqui muda a camera nem as configuracoes.
+- Alem de ver, a pagina pode mover a camera, usar as posicoes, gravar e abrir as
+  gravacoes (remote.py tem a lista fechada). A pessoa pode deixar so para ver.
+  Cadastro, senhas e ajustes nao passam por aqui.
 - A ligacao e HTTP comum: quem ja controla a rede de casa poderia ver a imagem,
   como ja pode com a propria camera.
 """
@@ -22,14 +24,18 @@ import time
 import unicodedata
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs
 
 import av
+
+from PySide6.QtCore import QBuffer, QIODevice
 
 from .media.live import Mp4Stream
 
 PAGES = Path(__file__).resolve().parent / "assets" / "web"
 FILES = {"/": ("index.html", "text/html; charset=utf-8"),
          "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+         "/tela.js": ("tela.js", "text/javascript; charset=utf-8"),
          "/prova.js": ("prova.js", "text/javascript; charset=utf-8"),
          "/estilo.css": ("estilo.css", "text/css; charset=utf-8"),
          "/icon.svg": ("../icon.svg", "image/svg+xml")}
@@ -46,11 +52,12 @@ MOST_SESSIONS = 20
 MOST_VIEWERS = 8
 MOST_CONNECTIONS = 40
 MOST_BODY = 4096
+PIECE = 256 * 1024
 HOME = [ipaddress.ip_network(n) for n in
         ("127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16")]
 SECURITY = {
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; "
-                               "img-src 'self'; media-src blob:; connect-src 'self'; "
+                               "img-src 'self'; media-src 'self' blob:; connect-src 'self'; "
                                "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
@@ -245,7 +252,7 @@ class _Handler(BaseHTTPRequestHandler):
     # ------------------------------------------------------------- pedidos
 
     def do_GET(self):
-        path = self.path.partition("?")[0]
+        path, _, query = self.path.partition("?")
         if not self._right_host():
             self._send(403, dict(error="Endereço não aceito"))
         elif path in FILES:
@@ -260,6 +267,11 @@ class _Handler(BaseHTTPRequestHandler):
             if self._allowed():
                 self._image(found[2]) if found[1] == "imagem" else self._live(
                     found[2], found[1] == "aovivo-som")
+        elif found := re.fullmatch(r"/api/(eventos|gravacoes)/(\w{1,64})|/(foto)/(\w{1,64})"
+                                   r"|/(evento|gravacao)/(\d{1,15})", path):
+            if self._allowed():
+                view, key = [part for part in found.groups() if part]
+                self._view(view, key, {k: v[0] for k, v in parse_qs(query).items()})
         else:
             self._send(404, dict(error="Não existe"))
 
@@ -269,12 +281,14 @@ class _Handler(BaseHTTPRequestHandler):
         if not self._right_host() or (origin and origin != f"http://{host}"):
             self._send(403, dict(error="Endereço não aceito"))
             return
+        # le mesmo o que vai recusar: fechar com o corpo no caminho derruba a resposta
+        body = self.rfile.read(min(int(size), 4 * MOST_BODY)) if size.isdigit() else b""
         if not size.isdigit() or int(size) > MOST_BODY or \
                 not self.headers.get("Content-Type", "").startswith("application/json"):
             self._send(400, dict(error="Pedido inválido"))
             return
         try:
-            data = json.loads(self.rfile.read(int(size)))
+            data = json.loads(body)
             assert isinstance(data, dict)
         except (ValueError, AssertionError, RecursionError):
             self._send(400, dict(error="Pedido inválido"))
@@ -285,8 +299,67 @@ class _Handler(BaseHTTPRequestHandler):
             if self._allowed():
                 self.server.door.forget(self._token())
                 self._send(200, {}, more=[("Set-Cookie", self._cookie("", 0))])
+        elif self.path == "/api/comando":
+            if self._allowed():
+                code, answer = self.server.ask("comando", str(data.get("camera")), data)
+                self._send(code, answer if code == 200 else dict(error=answer))
         else:
             self._send(404, dict(error="Não existe"))
+
+    def _view(self, view, key, query):
+        code, answer = self.server.ask(view, key, query)
+        if code != 200:
+            self._send(code, dict(error=answer))
+        elif view == "foto":
+            buffer = QBuffer()
+            buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+            answer.save(buffer, "JPG", 95)
+            name = time.strftime("SeeYoo %Y-%m-%d %H-%M-%S.jpg")
+            self._send(200, bytes(buffer.data()), "image/jpeg",
+                       [("Content-Disposition", f'attachment; filename="{name}"')])
+        elif isinstance(answer, Path):
+            self._file(answer, "video/mp4" if view == "gravacao" else "image/jpeg", query.get("ate", ""))
+        else:
+            self._send(200, answer)
+
+    def _file(self, path, kind, until=""):
+        """Arquivo inteiro ou o pedaco pedido: sem isso o video nao pula de lugar.
+
+        until: tamanho combinado; a gravacao em andamento cresce, e o navegador
+        desiste do video se o tamanho mudar entre um pedaco e outro.
+        """
+        try:
+            file = open(path, "rb")
+        except OSError:
+            self._send(404, dict(error="Este arquivo não existe mais"))
+            return
+        with file:
+            size = file.seek(0, 2)
+            if re.fullmatch(r"\d{1,15}", until):
+                size = min(size, int(until))
+            first, last, code, more = 0, size - 1, 200, [("Accept-Ranges", "bytes")]
+            wanted = re.fullmatch(r"bytes=(\d{0,18})-(\d{0,18})", self.headers.get("Range", ""))
+            if wanted and any(wanted.groups()):
+                a, b = wanted.groups()
+                if a:
+                    first, last = int(a), min(int(b), last) if b else last
+                else:  # os ultimos b bytes
+                    first = max(0, size - int(b))
+                if first > last:
+                    self._send(416, dict(error="Pedaço inválido"),
+                               more=[("Content-Range", f"bytes */{size}")])
+                    return
+                code = 206
+                more.append(("Content-Range", f"bytes {first}-{last}/{size}"))
+            self._start(code, kind, last - first + 1, more)
+            file.seek(first)
+            left, token = last - first + 1, self._token()
+            while left > 0 and self.server.door.knows(token):
+                data = file.read(min(left, PIECE))
+                if not data:
+                    break
+                self.wfile.write(data)
+                left -= len(data)
 
     @staticmethod
     def _cookie(token, age):
@@ -343,9 +416,12 @@ class Server(ThreadingHTTPServer):
     allow_reuse_address = False  # no Windows, deixaria outro programa tomar a porta
     request_queue_size = 32
 
-    def __init__(self, port, door, cameras, hub, picture):
-        """cameras() -> [dict]; hub(id) -> Hub ou None; picture(id) -> JPEG ou None."""
+    def __init__(self, port, door, cameras, hub, picture,
+                 ask=lambda view, key, data: (404, "Não existe")):
+        """cameras() -> [dict]; hub(id) -> Hub ou None; picture(id) -> JPEG ou None;
+        ask(o que, qual, dados) -> (codigo, resposta)."""
         self.door, self.cameras, self.hub, self.picture = door, cameras, hub, picture
+        self.ask = ask
         self.places = threading.BoundedSemaphore(MOST_VIEWERS)
         self._connections = threading.BoundedSemaphore(MOST_CONNECTIONS)
         super().__init__((ADDRESS, port), _Handler)

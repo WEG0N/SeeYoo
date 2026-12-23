@@ -28,7 +28,13 @@ LOST_SECS = 30         # sem ver ninguem por esse tempo, volta
 STILL_SECS = 600       # alguem que nunca mais se mexeu pode ser uma foto na parede
 HANDS_SECS = 30        # a pessoa mexeu na camera: nao disputa com ela
 
+AIM_NEAR = (0.018, 0.028)  # apontar arrastando nao precisa da exatidao de uma posicao
+AIM_STEP = 0.04
+AIM_SECS = 45
+AIM_BLOCKED = 5        # apontar desiste antes: a pessoa esta olhando
+
 IDLE, GOING, SEARCHING, FOLLOWING, RETURNING = "", "going", "searching", "following", "returning"
+AIMING = "aiming"
 _COMMANDS = (("LEFT", "RIGHT"), ("UP", "DOWN"))
 
 
@@ -95,7 +101,19 @@ class Pilot:
             self._halt()
             self._origin = None
             self._hands_until = time.monotonic() + HANDS_SECS
-            self._job = (position_id, name, list(pictures))
+            pictures = list(pictures)
+            self._job = lambda turn: self._visit(turn, position_id, name, pictures)
+            self._start()
+            self._cv.notify_all()
+
+    def aim(self, dx, dy):
+        """Vira ate andar (dx, dy) imagens a partir de onde aponta agora."""
+        with self._cv:
+            self._halt()
+            self._origin = None
+            self._hands_until = time.monotonic() + HANDS_SECS
+            self._job = lambda turn: self._turn_by(turn, [dx, dy])
+            self._stir(time.monotonic())
             self._start()
             self._cv.notify_all()
 
@@ -156,7 +174,7 @@ class Pilot:
                 self._job = self._sight = None
             try:
                 if job:
-                    self._visit(turn, *job)
+                    job(turn)
                 elif sight:
                     self._maybe_follow(turn, *sight)
                 elif self._origin and time.monotonic() - self._seen_at > LOST_SECS:
@@ -333,6 +351,37 @@ class Pilot:
                 self._sign[axis] *= -1
                 wrong[axis] = 0
         return False
+
+    def _turn_by(self, turn, left):
+        self._set_at(None)
+        self._set_state(AIMING)
+        blocked, idle, wrong = [False, False], 0, 0
+        end = time.monotonic() + AIM_SECS
+        try:
+            view = self._fresh(turn)
+            while time.monotonic() < end:
+                todo = [a for a in (0, 1) if abs(left[a]) > AIM_NEAR[a] and not blocked[a]]
+                if not todo:
+                    return
+                axis = max(todo, key=lambda a: abs(left[a]))
+                steps = max(1, min(4, int(abs(left[axis]) / AIM_STEP)))
+                self._drive(turn, self._command(axis, left[axis]), steps)
+                before, view = view, self._fresh(turn, 0.4 * self._settle)
+                moved = place.offset(before, view)
+                if not place.sure(moved):
+                    return  # alguem passou na frente ou a imagem e lisa: melhor parar
+                if abs(moved[axis]) < 0.006:
+                    idle += steps
+                    blocked[axis] = idle >= AIM_BLOCKED
+                    continue
+                idle = 0
+                if moved[axis] * left[axis] < 0:
+                    wrong += 1
+                    if wrong == 2:  # esta camera gira ao contrario do que se pede
+                        self._sign[axis] *= -1
+                left = [left[a] - moved[a] for a in (0, 1)]
+        except _Failed as e:
+            self._report("failed", str(e))
 
     def _search(self, turn, pictures, spot, name):
         """Varre de ponta a ponta ate a posicao aparecer."""

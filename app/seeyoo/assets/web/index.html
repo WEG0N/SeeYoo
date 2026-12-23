@@ -8,6 +8,7 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/estilo.css">
   <script src="/prova.js" defer></script>
+  <script src="/tela.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
@@ -42,6 +43,7 @@
   <main id="watch" hidden>
     <div id="stage">
       <video id="video" muted autoplay playsinline></video>
+      <canvas id="canvas" hidden></canvas>
       <img id="still" alt="" hidden>
       <div id="notice" role="status"><span class="wheel"></span><p></p></div>
     </div>
@@ -61,6 +63,70 @@
         <svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>
       </button>
     </div>
+    <div id="panel" hidden>
+      <div id="going" role="status" hidden><span></span><button class="quiet" data-act="halt">Parar</button></div>
+      <div id="moves">
+        <div id="pad" role="group" aria-label="Mover a câmera">
+          <button class="arrow up" data-way="UP" aria-label="Mover para cima"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+          <button class="arrow left" data-way="LEFT" aria-label="Mover para a esquerda"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button class="arrow right" data-way="RIGHT" aria-label="Mover para a direita"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button class="arrow down" data-way="DOWN" aria-label="Mover para baixo"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        </div>
+        <div id="zoom" role="group" aria-label="Zoom">
+          <button class="arrow" data-zoom="1.35" aria-label="Aumentar o zoom"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+          <span id="scale">1×</span>
+          <button class="arrow" data-zoom="0.74" aria-label="Diminuir o zoom"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+        </div>
+      </div>
+      <div id="places">
+        <h2>Posições</h2>
+        <div id="chips"></div>
+      </div>
+      <div id="acts">
+        <button class="act" data-act="photo" id="photo"><svg viewBox="0 0 24 24"><path d="M4 8h4l1.500-2h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg><span>Foto</span></button>
+        <button class="act" data-act="record" id="record"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle class="fill" cx="12" cy="12" r="3.500"/></svg><span>Gravar</span></button>
+        <button class="act" data-act="bright" id="bright"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/></svg><span>Clarear</span></button>
+        <button class="act" data-act="enhance" id="enhance"><svg viewBox="0 0 24 24"><path d="M5 19L15 9M13 7l4 4M18 3v4M16 5h4M6 5v3M4.500 6.500h3M19 14v3M17.500 15.500h3"/></svg><span>Realce</span></button>
+        <button class="act" data-act="rotate" id="rotate"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2.500-5.400M17 3v4h-4"/></svg><span>Girar</span></button>
+        <button class="act" data-act="private" id="private"><svg viewBox="0 0 24 24"><path d="M3 3l18 18M10 6a10 10 0 0112 6 13 13 0 01-3 4M6 8a13 13 0 00-4 4s4 7 10 7a10 10 0 004-1"/></svg><span>Privacidade</span></button>
+      </div>
+      <label class="pick">Gravação automática
+        <select id="mode"><option value="off">Desligada</option><option value="always">O tempo todo</option><option value="motion">Só com movimento</option></select>
+      </label>
+      <div id="tabs" role="tablist">
+        <button role="tab" id="tab-events" data-tab="events" aria-selected="true">Eventos</button>
+        <button role="tab" id="tab-parts" data-tab="parts" aria-selected="false">Gravações</button>
+      </div>
+      <label class="pick" id="days" hidden>Dia <select id="day"></select></label>
+      <div id="rows"></div>
+    </div>
+    <p id="toast" role="alert" hidden></p>
   </main>
+
+  <dialog id="player" aria-label="Gravação">
+    <video id="tape" controls playsinline></video>
+    <img id="shot" alt="" hidden>
+    <div class="line"><span id="what"></span><button class="quiet" data-act="shut">Fechar</button></div>
+  </dialog>
+  <dialog id="ask">
+    <form method="dialog">
+      <h2 id="ask-title"></h2>
+      <input id="ask-name" type="text" maxlength="30" autocomplete="off" aria-label="Nome da posição">
+      <button class="main" value="save" id="ask-save">Guardar</button>
+      <button class="quiet" value="again">Trocar pela imagem de agora</button>
+      <button class="quiet danger" value="drop">Apagar</button>
+      <button class="quiet" value="" formnovalidate>Cancelar</button>
+    </form>
+  </dialog>
+  <dialog id="quiet">
+    <form method="dialog">
+      <h2>Modo privacidade</h2>
+      <p>O SeeYoo para de receber imagem e som e não grava. A câmera segue ligada: outros aplicativos ainda podem vê-la.</p>
+      <button class="main" value="15">Por 15 minutos</button>
+      <button class="main" value="60">Por 1 hora</button>
+      <button class="main" value="-1">Até eu desligar</button>
+      <button class="quiet" value="">Cancelar</button>
+    </form>
+  </dialog>
 </body>
 </html>

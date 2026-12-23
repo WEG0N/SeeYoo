@@ -1,5 +1,7 @@
 """Gera os videos sinteticos usados nos testes (nada vem de camera real)."""
+import hashlib
 import os
+import shutil
 import tempfile
 
 import av
@@ -7,8 +9,29 @@ import numpy as np
 
 
 def sample(codec, frames=200, width=640, height=360, fps=25):
-    """Caminho de um Annex-B "h264" ou "hevc" com um IDR a cada segundo."""
-    path = os.path.join(tempfile.mkdtemp(prefix="yoofree-media-"), "sample." + codec)
+    """Caminho de um Annex-B "h264" ou "hevc" com um IDR a cada segundo.
+
+    Fica guardado: comprimir de novo a cada suite custa mais que os testes.
+    """
+    with open(__file__, "rb") as f:  # mudou a receita, muda o arquivo
+        recipe = hashlib.sha256(f.read() + av.__version__.encode()).hexdigest()[:10]
+    folder = os.path.join(tempfile.gettempdir(), "seeyoo-amostras")
+    os.makedirs(folder, exist_ok=True)
+    ready = os.path.join(folder, f"{recipe}-{frames}-{width}x{height}-{fps}.{codec}")
+    if os.path.exists(ready):
+        return ready
+    draft = tempfile.mkdtemp(dir=folder)
+    path = _make(os.path.join(draft, "sample." + codec), codec, frames, width, height, fps)
+    try:
+        os.replace(path, ready)  # pronto de uma vez: outra suite pode estar lendo
+    except OSError:
+        if not os.path.exists(ready):
+            raise
+    shutil.rmtree(draft, ignore_errors=True)
+    return ready
+
+
+def _make(path, codec, frames, width, height, fps):
     encoder = "libx264" if codec == "h264" else "libx265"
     with av.open(path, "w", format=codec) as out:
         stream = out.add_stream(encoder, rate=fps)
