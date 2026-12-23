@@ -1,1 +1,0 @@
-Added per-app language picker on Android 13+ (Settings > Apps > YooFree > Language): English or Brazilian Portuguese.
